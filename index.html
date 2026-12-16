@@ -1076,7 +1076,8 @@ const CourseScreenSettings = (() => {
 <style>.save-slot{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.save-slot.slot-moving{outline:2px solid var(--primary-dark,#2a52be);box-shadow:0 4px 16px #17285826;cursor:grabbing}.save-slot:focus-visible{outline:2px solid var(--primary-dark,#2a52be)}</style>
 <style>
  #pendingProfileChange{flex-wrap:wrap;gap:5px}#pendingProfileChange .review123{width:100%;font-size:12px;line-height:1.55}
- #inquiryMessages .chat-bubble.admin123{background:#2a52be!important;color:#fff!important}\n #inquiryMessages .chat-bubble.teacher123{background:#126789!important;color:#fff!important}
+ #inquiryMessages .chat-bubble.admin123{background:#2a52be!important;color:#fff!important}
+ #inquiryMessages .chat-bubble.teacher123{background:#126789!important;color:#fff!important}
  #inquiryMessages .staff123{display:block;color:inherit;font-weight:750;font-size:12px;margin-bottom:5px}
  #inquiryMessages .teacher123 .staff123{color:#d7f6ff}
  </style><script>
@@ -1090,6 +1091,7 @@ window.School123=(()=>{
   const answer=await r.json();
   if(App.auth.currentUser?.uid!==user.uid)throw Error('로그인 계정이 변경됐습니다.');
   if(!answer.ok)throw Object.assign(Error(answer.message||'저장할 수 없습니다. 입력 내용을 다시 확인하세요.'),{code:answer.code});
+  if(action!=='studio123MyNews'&&answer.result?.committed!==false)App.cloud?.notify?.(user.uid);
   return answer.result;
  }
  function classes(grade,preferred){
@@ -1101,7 +1103,10 @@ window.School123=(()=>{
   }
   el.value=String(prev>=1&&prev<=n?prev:1);
  }
- return {site,classes,call,configure(record){limits=record?.classLimits||{g1:12,g2:12};classes(profileGrade||site);}};
+ let latest=null,listener=null;
+ function profile(value){latest=value;if(listener)listener(latest);}
+ function onProfile(fn){listener=fn;if(latest&&latest.uid===App.auth.currentUser?.uid)fn(latest);}
+ return {site,classes,call,profile,onProfile,configure(record){limits=record?.classLimits||{g1:12,g2:12};classes(profileGrade||site);}};
 })();
 
 </script></head>
@@ -1249,7 +1254,7 @@ window.School123=(()=>{
         <div class="update-modal-header"><span id="profileTitle">프로필 설정</span><button id="profileClose" class="update-modal-close" type="button" aria-label="프로필 수정 취소" data-close="profileDialog" hidden>×</button></div>
         <div class="update-modal-body">
             <div id="pendingProfileChange" hidden><span>프로필 수정 승인 대기 중</span><span class="review123">관리자가 직접 확인하므로 승인까지 시간이 걸릴 수 있습니다.</span><button id="withdrawProfileChange" type="button" aria-label="승인 대기 중인 수정 요청 취소">×</button></div>
-            <div id="profileInstruction" style="font-size: 14px; margin-bottom: 10px; line-height: 1.4;">변경할 이름, 반, 번호를 설정해주세요. 관리자 승인 후 프로필이 바뀝니다. 관리자가 직접 확인하므로 승인까지 시간이 걸릴 수 있습니다.</div>
+            <div id="profileInstruction" style="font-size: 14px; margin-bottom: 10px; line-height: 1.4;">변경할 이름, 반, 번호를 설정해주세요. 관리자가 직접 확인한 뒤 프로필이 바뀌므로 승인까지 시간이 걸릴 수 있습니다.</div>
             <input id="studentName" class="auth-input" type="text" maxlength="30" placeholder="이름" aria-label="이름" autocomplete="name" required>
             <div class="auth-row" style="margin-top: 8px;"><select id="classNum" class="auth-input" aria-label="반" required></select><select id="studentNum" class="auth-input" aria-label="번호" required></select></div>
         </div>
@@ -1463,6 +1468,7 @@ function create({auth,endpoint,site,primaryURL='https://gimpo-monitoring-default
      else if(message.type==='statistics'){for(const listener of statisticsListeners)listener.success(message.value);}
      else if(message.type==='presence'){counts=message.counts;deliverPresence();}
      else if(message.type==='change')refreshWhere(ref=>ref.store==='secondary'&&(ref.path===message.path||ref.path.startsWith(message.path+'/')));
+     else if(message.type==='classNotice123')events.dispatchEvent(new Event('classNotice123'));
      else if(message.type==='invalidate')refreshWhere(ref=>ref.store==='primary'&&!ref.path.startsWith('.info/'));
     };
     ws.onclose=()=>{clearTimeout(timer);if(ws!==socket)return;socket=null;ready=false;counts=null;rejectPending(fault('unavailable'));info();scheduleReconnect();reject(fault('unavailable'));};
@@ -3182,7 +3188,20 @@ return {HEARTBEAT_MS,EXPIRES_MS,countVisitors,start};
 (() => {
 'use strict';
 let E=CourseEngine;const $=id=>document.getElementById(id),stateKey=uid=>'gimpo_v2_state_'+uid;
-window.CoursePresentation={applyCatalogue(data){E=CourseEngine.create(data);state=E.normalize(state);if(recommendation)recommendation=E.normalize(recommendation);render();renderRates();},refresh(){render();},getCatalogue(){return {version:E.version,courses:E.courses,semesters:E.semesters};},previewState(value){if(!App.studioPreview)return;state=E.normalize(value);render();}};
+let missing123=null;
+function loadSelection123(raw){
+ const known=new Set(E.courses.map(c=>c.id));
+ const extra=k=>Array.isArray(raw?.[k])?raw[k].filter(id=>typeof id==='string'&&id.startsWith('x_')&&!known.has(id)):[];
+ const courses=extra('courses'),pinned=extra('pinned');
+ missing123=courses.length||pinned.length?{courses,pinned}:null;
+ return E.normalize(raw);
+}
+function withExtra123(value){
+ if(!missing123)return value;
+ return {...value,courses:[...new Set([...value.courses,...missing123.courses])],pinned:[...new Set([...value.pinned,...missing123.pinned])]};
+}
+window.CoursePresentation={applyCatalogue(data){E=CourseEngine.create(data);state=E.normalize(withExtra123(state));if(data.program)missing123=null;
+if(recommendation)recommendation=E.normalize(recommendation);render();renderRates();},refresh(){render();},getCatalogue(){return {version:E.version,courses:E.courses,semesters:E.semesters};},previewState(value){if(!App.studioPreview)return;state=E.normalize(value);render();}};
 const make=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 const accountRow=document.querySelector('#dashboardBanner .banner-inner');
 const siteHeader=document.querySelector('#app>.header');
@@ -3341,11 +3360,11 @@ function listen(ref,event,fn,key='connection'){
 }
 function readOnce(ref){return new Promise((resolve,reject)=>{let done=false;const timer=setTimeout(()=>{if(done)return;done=true;reject(Object.assign(new Error('서버 응답 시간이 초과되었습니다.'),{code:'database/timeout'}));},15000);ref.once('value').then(value=>{if(done)return;done=true;clearTimeout(timer);resolve(value);},error=>{if(done)return;done=true;clearTimeout(timer);reject(error);});});}
 
-function localSave(){return App.cache.write(stateKey(uid),{state,dirty,revision});}
+function localSave(){return App.cache.write(stateKey(uid),{state:withExtra123(state),dirty,revision});}
 function currentName(){return profile.name?(profile.classNum&&profile.studentNum?`${Course119.grade(profile,Date.parse(user?.metadata?.creationTime)||Date.now(),1)}학년 ${profile.classNum}반 ${profile.studentNum}번 ${profile.name}`:profile.name):'익명 사용자';}
 function apply(next){SystemGuides.write($('recommendResult'),'');state=E.normalize(next);dirty=true;conflict=false;localSave();render();SystemGuides.write($('saveStatus'),App.offline||!user?'기기에 저장됨':'기기 저장됨 · 서버 저장 대기');clearTimeout(saveTimer);saveTimer=setTimeout(()=>flush(),450);}
-async function flush(){clearTimeout(saveTimer);if(!dirty||saving||!readyForSave||conflict||!user||!App.db)return !dirty;const owner=uid,version=epoch,snapshot=JSON.stringify(state),expected=revision;const data=JSON.parse(snapshot),saveToken=++saveGeneration;saving=true;SystemGuides.write($('saveStatus'),'서버 저장 중');try{const result=await ([...data.courses,...data.pinned].some(id=>id.startsWith('x_'))?School123.call('studio123Store',{kind:'selections',data,expected}):App.db.ref('v2/selections/'+owner).transaction(old=>{if((old?.revision||0)!==expected)return;return {...data,revision:expected+1,updatedAt:serverTime()};},undefined,false));if(version!==epoch)return false;if(!result.committed){conflict=true;SystemGuides.write($('saveStatus'),'다른 기기 변경과 충돌 · 여기를 눌러 해결');return false;}revision=expected+1;dirty=JSON.stringify(state)!==snapshot;App.cloud?.publishSelection?.().catch(error=>reportConnectionIssue('statistics',error));localSave();clearConnectionIssue('save');SystemGuides.write($('saveStatus'),dirty?'추가 변경 저장 대기':'서버 저장 완료');return !dirty;}catch(e){if(version===epoch){SystemGuides.write($('saveStatus'),'기기 저장됨 · 서버 저장 실패');reportConnectionIssue('save',e);App.toast(App.error(e),false,true);}return false;}finally{if(saveToken===saveGeneration)saving=false;if(dirty&&!conflict&&version===epoch&&navigator.onLine)setTimeout(()=>{if($('saveStatus').textContent==='추가 변경 저장 대기')flush();},500);}}
-$('saveStatus').tabIndex=0;$('saveStatus').role='button';$('saveStatus').onclick=async()=>{if(!conflict&&(connectionIssues.size||user&&!readyForSave)){showConnectionIssues();return;}if(!user)return App.toast('현재 과목 구성은 이 기기에 저장됩니다. 로그인하면 계정에 저장할 수 있습니다.');if(saving)return App.toast('과목 구성을 서버에 저장하고 있습니다.');if(!conflict&&!dirty)return App.toast('현재 과목 구성이 이미 저장되어 있습니다.');const owner=uid,ver=epoch;try{if(conflict){if(!await SiteConfirm('다른 기기의 최신 선택을 불러오시겠습니까? 현재 기기 구성은 충돌 백업으로 남깁니다.'))return;App.cache.write('gimpo_v2_conflict_'+uid,{state,savedAt:Date.now()});const snap=await readOnce(App.db.ref('v2/selections/'+owner));if(ver!==epoch||owner!==uid)return;const val=snap.val();state=E.normalize(val||{});revision=val?.revision||0;dirty=false;conflict=false;localSave();render();SystemGuides.write($('saveStatus'),'최신 구성 불러옴');}else await flush();}catch(error){if(ver===epoch)App.toast(App.error(error),false,true);}};$('saveStatus').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('saveStatus').click();}};
+async function flush(){clearTimeout(saveTimer);if(!dirty||saving||!readyForSave||conflict||!user||!App.db)return !dirty;const owner=uid,version=epoch,snapshot=JSON.stringify(withExtra123(state)),expected=revision;const data=JSON.parse(snapshot),saveToken=++saveGeneration;saving=true;SystemGuides.write($('saveStatus'),'서버 저장 중');try{const result=await ([...data.courses,...data.pinned].some(id=>id.startsWith('x_'))?School123.call('studio123Store',{kind:'selections',data,expected}):App.db.ref('v2/selections/'+owner).transaction(old=>{if((old?.revision||0)!==expected)return;return {...data,revision:expected+1,updatedAt:serverTime()};},undefined,false));if(version!==epoch)return false;if(!result.committed){conflict=true;SystemGuides.write($('saveStatus'),'다른 기기 변경과 충돌 · 여기를 눌러 해결');return false;}revision=expected+1;dirty=JSON.stringify(withExtra123(state))!==snapshot;App.cloud?.publishSelection?.().catch(error=>reportConnectionIssue('statistics',error));localSave();clearConnectionIssue('save');SystemGuides.write($('saveStatus'),dirty?'추가 변경 저장 대기':'서버 저장 완료');return !dirty;}catch(e){if(version===epoch){SystemGuides.write($('saveStatus'),'기기 저장됨 · 서버 저장 실패');reportConnectionIssue('save',e);App.toast(App.error(e),false,true);}return false;}finally{if(saveToken===saveGeneration)saving=false;if(dirty&&!conflict&&version===epoch&&navigator.onLine)setTimeout(()=>{if($('saveStatus').textContent==='추가 변경 저장 대기')flush();},500);}}
+$('saveStatus').tabIndex=0;$('saveStatus').role='button';$('saveStatus').onclick=async()=>{if(!conflict&&(connectionIssues.size||user&&!readyForSave)){showConnectionIssues();return;}if(!user)return App.toast('현재 과목 구성은 이 기기에 저장됩니다. 로그인하면 계정에 저장할 수 있습니다.');if(saving)return App.toast('과목 구성을 서버에 저장하고 있습니다.');if(!conflict&&!dirty)return App.toast('현재 과목 구성이 이미 저장되어 있습니다.');const owner=uid,ver=epoch;try{if(conflict){if(!await SiteConfirm('다른 기기의 최신 선택을 불러오시겠습니까? 현재 기기 구성은 충돌 백업으로 남깁니다.'))return;App.cache.write('gimpo_v2_conflict_'+uid,{state,savedAt:Date.now()});const snap=await readOnce(App.db.ref('v2/selections/'+owner));if(ver!==epoch||owner!==uid)return;const val=snap.val();state=loadSelection123(val||{});revision=val?.revision||0;dirty=false;conflict=false;localSave();render();SystemGuides.write($('saveStatus'),'최신 구성 불러옴');}else await flush();}catch(error){if(ver===epoch)App.toast(App.error(error),false,true);}};$('saveStatus').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('saveStatus').click();}};
 function render(){
  const a=E.analyze(state);
  document.querySelectorAll('.track').forEach(box=>{
@@ -3776,13 +3795,13 @@ function updateProfileForm(){
  $('profileClose').hidden=!profile.name;CourseFeedback.gate($('profileClose'),profileBusy,'프로필 요청을 처리하고 있습니다. 처리가 끝난 뒤 다시 이용해 주세요.');
  CourseFeedback.gate($('profileSubmit'),profileBusy||!profileReady||Boolean(pendingChange),profileBusy?'프로필 요청을 처리하고 있습니다. 잠시만 기다려 주세요.':!profileReady?'프로필 정보를 불러오는 중입니다. 잠시만 기다려 주세요.':'이미 프로필 수정 승인을 기다리고 있습니다. 기존 요청을 취소해야 다시 신청할 수 있습니다. 관리자가 직접 확인하므로 승인까지 시간이 걸릴 수 있습니다.');
  $('profileSubmit').textContent=profileBusy?'처리 중…':profile.name?'수정 승인 요청':'프로필 저장';
- SystemGuides.write($('profileInstruction'),profile.name?'변경할 이름, 반, 번호를 설정해주세요. 관리자 승인 후 프로필이 바뀝니다. 관리자가 직접 확인하므로 승인까지 시간이 걸릴 수 있습니다.':Course119.grade(profile,Date.parse(user?.metadata?.creationTime)||Date.now(),1)+'학년의 이름, 반, 번호를 설정해주세요. 첫 등록 이후의 수정은 관리자가 직접 확인하므로 승인까지 시간이 걸릴 수 있습니다.');
+ SystemGuides.write($('profileInstruction'),profile.name?'변경할 이름, 반, 번호를 설정해주세요. 관리자가 직접 확인한 뒤 프로필이 바뀌므로 승인까지 시간이 걸릴 수 있습니다.':Course119.grade(profile,Date.parse(user?.metadata?.creationTime)||Date.now(),1)+'학년의 이름, 반, 번호를 설정해주세요. 첫 등록 이후의 수정은 관리자가 직접 확인하므로 승인까지 시간이 걸릴 수 있습니다.');
 }
 function applyProfileSnapshot(value,owner=uid){
  if(owner!==uid)return;
  const previousApproval=profile.approvedRequestId;profile=value||{};profileReady=true;
   School123.classes(Course119.grade(profile,Date.parse(user?.metadata?.creationTime)||Date.now(),School123.site),profile.classNum);
-  window.dispatchEvent(new CustomEvent('profile123',{detail:{uid:owner,profile}}));App.cache.write('gimpo_v2_profile_'+owner,profile);
+  School123.profile({uid:owner,profile});App.cache.write('gimpo_v2_profile_'+owner,profile);
  $('profileLabel').textContent=currentName();updateProfileForm();
  const approval=profile.approvedRequestId,noticeKey='gimpo_v2_profile_notice_'+owner;
  if(typeof approval==='string'&&approval&&approval!==previousApproval&&App.cache.read(noticeKey)!==approval){
@@ -3802,7 +3821,7 @@ $('profileForm').onsubmit=async e=>{
  const ver=epoch,owner=uid,requestUser=user,creating=!profile.name;profileBusy=true;updateProfileForm();
  try{
   if(creating){
-   if(!await SiteConfirm('정말로 이 프로필로 설정하시겠습니까?\n저장 이후에는 별도로 프로필 수정 신청을 하셔야 수정할 수 있습니다.'))return;
+   if(!await SiteConfirm('정말로 이 프로필로 설정하시겠습니까?\n저장 후 수정은 관리자가 직접 확인하므로 승인까지 시간이 걸릴 수 있습니다.'))return;
    if(ver!==epoch||owner!==uid)return;
    const stored=await App.support.createProfile(requestUser,data);
    if(ver!==epoch||owner!==uid)return;
@@ -3810,7 +3829,7 @@ $('profileForm').onsubmit=async e=>{
   }else{
    const submittedRequest=await App.support.requestProfileChange(requestUser,data);if(ver===epoch&&owner===uid)pendingChange=submittedRequest.requestId;
    if(ver!==epoch||owner!==uid)return;
-   $('profileDialog').close();App.toast('프로필 수정 승인을 요청했습니다. 관리자 승인 후 반영됩니다. 관리자가 직접 확인하므로 승인까지 시간이 걸릴 수 있습니다.');
+   $('profileDialog').close();App.toast('프로필 수정 승인을 요청했습니다. 관리자가 직접 확인하므로 승인까지 시간이 걸릴 수 있습니다.');
    Promise.resolve().then(()=>App.support.wake(requestUser)).catch(()=>{});
   }
  }catch(error){if(ver===epoch&&owner===uid)App.toast(App.error(error),false,true);}
@@ -3819,7 +3838,7 @@ $('profileForm').onsubmit=async e=>{
 async function authAction(fn){CourseFeedback.gate($('authSubmit'),true,'로그인 요청을 처리하고 있습니다. 잠시만 기다려 주세요.');CourseFeedback.gate($('googleBtn'),true,'로그인 요청을 처리하고 있습니다. 잠시만 기다려 주세요.');SystemGuides.write($('authError'),'');try{await fn();$('password').value='';$('authDialog').close();}catch(e){SystemGuides.write($('authError'),App.error(e),true);}finally{CourseFeedback.gate($('authSubmit'),false,'로그인 요청을 처리하고 있습니다. 잠시만 기다려 주세요.');CourseFeedback.gate($('googleBtn'),false,'로그인 요청을 처리하고 있습니다. 잠시만 기다려 주세요.');}}
 $('authForm').onsubmit=e=>{e.preventDefault();if($('authSubmit').dataset.blockedReason)return App.toast($('authSubmit').dataset.blockedReason);if(!App.auth)return App.toast('로그인하려면 서버에 연결해야 합니다.');authAction(()=>signup?App.auth.createUserWithEmailAndPassword($('email').value.trim(),$('password').value).then(credential=>App.captureRegistration120(credential)):App.signInEmail($('email').value,$('password').value));};$('googleBtn').onclick=()=>authAction(()=>App.signInGoogle());$('signupToggle').onclick=()=>{signup=!signup;$('authTitle').textContent=signup?'회원가입':'로그인';$('authSubmit').textContent=signup?'가입하기':'로그인';$('signupToggle').textContent=signup?'로그인으로 돌아가기':'새 계정 만들기';$('password').autocomplete=signup?'new-password':'current-password';};$('resetPassword').onclick=async()=>{try{if(!$('email').value)return App.toast('이메일을 입력해주세요.');await App.auth.sendPasswordResetEmail($('email').value.trim());App.toast('비밀번호 재설정 이메일을 요청했습니다. 스팸함도 확인해주세요.');}catch(e){App.toast(App.error(e),false,true);}};
 
-function resetAccount(next){if(slotGesture)slotGesture.abort();globalThis.InquiryPreview?.close();pendingChange=null;profileBusy=false;profileReady=false;inquiryScroll.reset();inquiryLoaded=false;inquiryKeys.clear();galleryMessages121=[];connectionIssues.clear();renderConnectionIssues();if(serverDialog.open)serverDialog.close();epoch++;saveGeneration++;presenceGeneration++;saving=false;readyForSave=false;for(const id of ['aiInput','inquiryInput','studentName','password'])$(id).value='';$('classNum').value='1';$('studentNum').value='1';$('previewContent').replaceChildren();for(const id of ['profileDialog','previewDialog','authDialog']){if($(id).open)$(id).close();}unsub.forEach(f=>f());unsub=[];if(presence){presence.remove().catch(()=>{});presence=null;}App.releaseImages($('inquiryMessages'));clearTimeout(saveTimer);user=next;uid=next?.uid||'device';profile=App.cache.read('gimpo_v2_profile_'+uid,{})||{};history=[];selectedFiles=[];slots=App.cache.read('gimpo_v2_slots_'+uid,{})||{};sharedSlots=peerSlots(App.cache.read(peerSlotKey(uid),{}));const saved=App.cache.read(stateKey(uid),{});state=E.normalize(saved.state||{});const cachedDraft=App.cache.read(draftKey());recommendation=cachedDraft?E.normalize(cachedDraft):null;dirty=Boolean(saved.dirty);revision=Number(saved.revision)||0;conflict=false;render();renderSlots();renderHistory();renderFiles();renderInquiryWelcome($('inquiryMessages'));$('profileLabel').textContent=next?currentName():'기기 내 연습';$('authBtn').textContent=App.isMember(next)?'로그아웃':'로그인';$('profileBtn').hidden=!next;$('dashboardBanner').hidden=false;const account=$('accountIdentity');account.hidden=!next?.email;account.textContent=next?.email?'계정: '+next.email:'';account.title=account.textContent;scheduleAccountLayout();SystemGuides.write($('saveStatus'),dirty?'기기 변경 불러옴':'기기 저장');}
+function resetAccount(next){School123.profile(null);missing123=null;if(slotGesture)slotGesture.abort();globalThis.InquiryPreview?.close();pendingChange=null;profileBusy=false;profileReady=false;inquiryScroll.reset();inquiryLoaded=false;inquiryKeys.clear();galleryMessages121=[];connectionIssues.clear();renderConnectionIssues();if(serverDialog.open)serverDialog.close();epoch++;saveGeneration++;presenceGeneration++;saving=false;readyForSave=false;for(const id of ['aiInput','inquiryInput','studentName','password'])$(id).value='';$('classNum').value='1';$('studentNum').value='1';$('previewContent').replaceChildren();for(const id of ['profileDialog','previewDialog','authDialog']){if($(id).open)$(id).close();}unsub.forEach(f=>f());unsub=[];if(presence){presence.remove().catch(()=>{});presence=null;}App.releaseImages($('inquiryMessages'));clearTimeout(saveTimer);user=next;uid=next?.uid||'device';profile=App.cache.read('gimpo_v2_profile_'+uid,{})||{};history=[];selectedFiles=[];slots=App.cache.read('gimpo_v2_slots_'+uid,{})||{};sharedSlots=peerSlots(App.cache.read(peerSlotKey(uid),{}));const saved=App.cache.read(stateKey(uid),{});state=loadSelection123(saved.state||{});const cachedDraft=App.cache.read(draftKey());recommendation=cachedDraft?E.normalize(cachedDraft):null;dirty=Boolean(saved.dirty);revision=Number(saved.revision)||0;conflict=false;render();renderSlots();renderHistory();renderFiles();renderInquiryWelcome($('inquiryMessages'));$('profileLabel').textContent=next?currentName():'기기 내 연습';$('authBtn').textContent=App.isMember(next)?'로그아웃':'로그인';$('profileBtn').hidden=!next;$('dashboardBanner').hidden=false;const account=$('accountIdentity');account.hidden=!next?.email;account.textContent=next?.email?'계정: '+next.email:'';account.title=account.textContent;scheduleAccountLayout();SystemGuides.write($('saveStatus'),dirty?'기기 변경 불러옴':'기기 저장');}
 async function connect(next,{retry=false}={}){
  profileReady=false;
  if(!retry||user?.uid!==next?.uid)aiSessionMessages=[];
@@ -3852,9 +3871,9 @@ async function connect(next,{retry=false}={}){
  await Promise.allSettled([
   load('selections',App.db.ref('v2/selections/'+owner),snap=>{
    const remote=snap.val();if(dirty&&(remote?.revision||0)!==revision){conflict=true;SystemGuides.write($('saveStatus'),'다른 기기 변경과 충돌 · 여기를 눌러 해결');}
-   else if(!dirty){state=E.normalize(remote||{});revision=remote?.revision||0;localSave();render();SystemGuides.write($('saveStatus'),'서버 데이터 불러옴');}
+   else if(!dirty){state=loadSelection123(remote||{});revision=remote?.revision||0;localSave();render();SystemGuides.write($('saveStatus'),'서버 데이터 불러옴');}
    readyForSave=true;queueTrackOffer();
-   listen(App.db.ref('v2/selections/'+owner),'value',snapshot=>{if(saving)return;const v=snapshot.val();if(!v||v.revision===revision)return;if(dirty){conflict=true;SystemGuides.write($('saveStatus'),'다른 기기 변경과 충돌 · 여기를 눌러 해결');}else{state=E.normalize(v);revision=v.revision;localSave();render();}},'selections');
+   listen(App.db.ref('v2/selections/'+owner),'value',snapshot=>{if(saving)return;const v=snapshot.val();if(!v||v.revision===revision)return;if(dirty){conflict=true;SystemGuides.write($('saveStatus'),'다른 기기 변경과 충돌 · 여기를 눌러 해결');}else{state=loadSelection123(v);revision=v.revision;localSave();render();}},'selections');
    if(dirty&&!conflict)flush();else if(!dirty)App.cloud?.publishSelection?.().catch(error=>reportConnectionIssue('statistics',error));
   }),
   load('profiles',App.db.ref('v2/profiles/'+owner),snap=>{applyProfileSnapshot(snap.val(),owner);listen(App.db.ref('v2/profiles/'+owner),'value',value=>applyProfileSnapshot(value.val(),owner),'profiles');if(App.isMember(next)&&!profile.name&&!retry){$('studentName').value='';updateProfileForm();$('profileDialog').showModal();}}),
@@ -4193,11 +4212,12 @@ async function refreshClass(){
   personal=M.notices(JSON.parse(data.record?.dataJSON||'[]'));next();
  }catch{if(turn===generation){clearTimeout(retry);retry=setTimeout(refreshClass,45000);}}
 }
-window.addEventListener('profile123',event=>{
- const {uid,profile:p}=event.detail,tag=p?.name?[uid,p.grade,p.classNum,p.approvedRequestId].join(':'):'';
+School123.onProfile(value=>{
+ const {uid,profile:p}=value||{},tag=p?.name&&uid===App.auth.currentUser?.uid?[uid,p.grade,p.classNum,p.approvedRequestId].join(':'):'';
  if(tag===last)return;last=tag;resetClass();if(last)refreshClass();
 });
 App.auth.onAuthStateChanged(user=>{if(!user||!last.startsWith(user.uid+':')){last='';resetClass();}});
+window.addEventListener('classNotice123',()=>{if(!document.hidden&&last)refreshClass();});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&last)refreshClass();});
 
 })();
