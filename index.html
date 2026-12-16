@@ -820,9 +820,9 @@ const SystemGuides = (() => {
 ["ccca1a6d306dcae9ea3a7e55","이미 등록된 프로필이 있습니다. 수정 요청으로 변경해주세요."],
 ["af027eaca40a577fd7047ff8","이미 마지막 과목 구성입니다."],
 ["12f753ab5612c590fd972179","이미 모두 초기화되었습니다."],
-["24fdf8fb22c1243ee32126e1","이미 승인 대기 중인 프로필 수정 요청이 있습니다."],
+["24fdf8fb22c1243ee32126e1","이미 승인 대기 중인 프로필 수정 요청이 있습니다. 관리자가 직접 확인하므로 승인까지 시간이 걸릴 수 있습니다."],
 ["42092230ac654b1c2b162cae","이미 첫 번째 과목 구성입니다."],
-["d0427772aab5f410e468a636","이미 프로필 수정 승인을 기다리고 있습니다. 기존 요청을 취소해야 다시 신청할 수 있습니다."],
+["d0427772aab5f410e468a636","이미 프로필 수정 승인을 기다리고 있습니다. 기존 요청을 취소해야 다시 신청할 수 있습니다. 관리자가 직접 확인하므로 승인까지 시간이 걸릴 수 있습니다."],
 ["6a6a43d2106927b7111fadcf","이미지를 읽을 수 없습니다."],
 ["ef86adfc67e5ed120d7a122b","이수 조건을 확인한 기본 구성을 만들었습니다. 진로 키워드를 입력하면 선호 과목을 반영합니다."],
 ["3fa58d6ea42c5e7327259739","이수 조건을 확인한 진로 맞춤 구성을 만들었습니다."],
@@ -1074,7 +1074,37 @@ const CourseScreenSettings = (() => {
 })(window);
 </script>
 <style>.save-slot{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.save-slot.slot-moving{outline:2px solid var(--primary-dark,#2a52be);box-shadow:0 4px 16px #17285826;cursor:grabbing}.save-slot:focus-visible{outline:2px solid var(--primary-dark,#2a52be)}</style>
-</head>
+<style>
+ #pendingProfileChange{flex-wrap:wrap;gap:5px}#pendingProfileChange .review123{width:100%;font-size:12px;line-height:1.55}
+ #inquiryMessages .chat-bubble.admin123{background:#2a52be!important;color:#fff!important}\n #inquiryMessages .chat-bubble.teacher123{background:#126789!important;color:#fff!important}
+ #inquiryMessages .staff123{display:block;color:inherit;font-weight:750;font-size:12px;margin-bottom:5px}
+ #inquiryMessages .teacher123 .staff123{color:#d7f6ff}
+ </style><script>
+window.School123=(()=>{
+ let limits={g1:12,g2:12},key='',profileGrade=0;
+ const site=document.documentElement.dataset.courseSite==='secundus'?2:1;
+ async function call(action,data={},user=App.auth.currentUser){
+  if(!user)throw Error('먼저 로그인해 주세요.');
+  const token=await user.getIdToken();
+  const r=await fetch('https://script.google.com/macros/s/AKfycbzHSzopZm8oQcPGqSmteuCJKanULIptcelUfvqG9OgGlz4vD019ZgndZnYNwGZy9EcMoA/exec',{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=UTF-8'},referrerPolicy:'no-referrer',body:JSON.stringify({...data,action,idToken:token,site}),signal:AbortSignal.timeout(45000)});
+  const answer=await r.json();
+  if(App.auth.currentUser?.uid!==user.uid)throw Error('로그인 계정이 변경됐습니다.');
+  if(!answer.ok)throw Object.assign(Error(answer.message||'저장할 수 없습니다. 입력 내용을 다시 확인하세요.'),{code:answer.code});
+  return answer.result;
+ }
+ function classes(grade,preferred){
+  profileGrade=Number(grade)||site;
+  const el=document.getElementById('classNum');if(!el)return;
+  const n=limits['g'+profileGrade]||12,prev=Number(preferred||el.value||1);
+  if(el.options.length!==n||key!==profileGrade+':'+n){
+   el.replaceChildren(...Array.from({length:n},(_,i)=>new Option((i+1)+'반',i+1)));key=profileGrade+':'+n;
+  }
+  el.value=String(prev>=1&&prev<=n?prev:1);
+ }
+ return {site,classes,call,configure(record){limits=record?.classLimits||{g1:12,g2:12};classes(profileGrade||site);}};
+})();
+
+</script></head>
 <body>
 <div id="app">
     <header class="header">
@@ -1174,7 +1204,7 @@ const CourseScreenSettings = (() => {
             </div>
             <div class="easter-egg-wrap"><a href="../easteregg/" class="easter-egg">made by 10616 송율근</a></div>
         </section>
-        <section id="panel-4" class="panel tab-content chat" role="tabpanel" aria-label="개발자 문의" hidden>
+        <section id="panel-4" class="panel tab-content chat" role="tabpanel" aria-label="관리자·담임 문의" hidden>
             <div class="inquiry-viewport"><div id="inquiryMessages" class="chat-container" aria-live="polite"></div><button id="inquiryJump" class="inquiry-jump" type="button" hidden>아래로 이동</button></div>
             <div class="chat-bottom-wrapper">
                 <div id="attachments" class="preview-area"></div>
@@ -1218,8 +1248,8 @@ const CourseScreenSettings = (() => {
     <form id="profileForm" class="update-modal">
         <div class="update-modal-header"><span id="profileTitle">프로필 설정</span><button id="profileClose" class="update-modal-close" type="button" aria-label="프로필 수정 취소" data-close="profileDialog" hidden>×</button></div>
         <div class="update-modal-body">
-            <div id="pendingProfileChange" hidden><span>프로필 수정 승인 대기 중</span><button id="withdrawProfileChange" type="button" aria-label="승인 대기 중인 수정 요청 취소">×</button></div>
-            <div id="profileInstruction" style="font-size: 14px; margin-bottom: 10px; line-height: 1.4;">변경할 이름, 반, 번호를 설정해주세요. 관리자 승인 후 프로필이 바뀝니다.</div>
+            <div id="pendingProfileChange" hidden><span>프로필 수정 승인 대기 중</span><span class="review123">관리자가 직접 확인하므로 승인까지 시간이 걸릴 수 있습니다.</span><button id="withdrawProfileChange" type="button" aria-label="승인 대기 중인 수정 요청 취소">×</button></div>
+            <div id="profileInstruction" style="font-size: 14px; margin-bottom: 10px; line-height: 1.4;">변경할 이름, 반, 번호를 설정해주세요. 관리자 승인 후 프로필이 바뀝니다. 관리자가 직접 확인하므로 승인까지 시간이 걸릴 수 있습니다.</div>
             <input id="studentName" class="auth-input" type="text" maxlength="30" placeholder="이름" aria-label="이름" autocomplete="name" required>
             <div class="auth-row" style="margin-top: 8px;"><select id="classNum" class="auth-input" aria-label="반" required></select><select id="studentNum" class="auth-input" aria-label="번호" required></select></div>
         </div>
@@ -1772,7 +1802,7 @@ return {create,decodeRecord,signature,MAX_BYTES,MAX_SOURCE,MAX_EDGE};
  function failure(code,message){return Object.assign(new Error(message),{code});}
  function normalizeProfile(data){
   const value={grade:[1,2,3].includes(Number(data?.grade))?Number(data.grade):1,name:String(data?.name||'').trim(),classNum:String(Number(data?.classNum)),studentNum:String(Number(data?.studentNum))};
-  if(!value.name||value.name.length>30||!/^(?:[1-9]|1[0-2])$/.test(value.classNum)||!/^(?:[1-9]|[12][0-9]|3[0-5])$/.test(value.studentNum))throw failure('profile/invalid','이름, 반, 번호를 확인해주세요.');
+  if(!value.name||value.name.length>30||!/^(?:[1-9]|[1-9][0-9])$/.test(value.classNum)||!/^(?:[1-9]|[12][0-9]|3[0-5])$/.test(value.studentNum))throw failure('profile/invalid','이름, 반, 번호를 확인해주세요.');
   return value;
  }
  function create({db,auth,serverTimestamp=()=>({'.sv':'timestamp'}),fetcher=(...args)=>fetch(...args),randomId=()=>crypto.randomUUID(),webAppUrl=WEB_APP_URL}){
@@ -1788,16 +1818,11 @@ return {create,decodeRecord,signature,MAX_BYTES,MAX_SOURCE,MAX_EDGE};
   async function syncContact(user){const uid=owner(user);await db.ref('v2/inquiryContacts/'+uid).set({email:user.email||'',grade:1});}
   async function createProfile(user,data){
    const uid=owner(user),profile=normalizeProfile(data);
-   const result=await db.ref('v2/profiles/'+uid).transaction(old=>old==null?profile:undefined,undefined,false);
-   owner(user);if(!result.committed)throw failure('profile/exists','이미 등록된 프로필이 있습니다. 수정 요청으로 변경해주세요.');
-   return result.snapshot.val();
+   return School123.call('studio123CreateProfile',{profile},user);
   }
   async function requestProfileChange(user,data){
    const uid=owner(user),to=normalizeProfile(data),requestId='g1_'+randomId();
-   const request={requestId,to,createdAt:serverTimestamp(),status:'pending'};
-   const result=await db.ref('v2/profileChangeRequests/'+uid).transaction(old=>old?.status==='pending'?undefined:request,undefined,false);
-   owner(user);if(!result.committed)throw failure('profile/pending','이미 승인 대기 중인 프로필 수정 요청이 있습니다.');
-   return result.snapshot.val();
+   return School123.call('studio123RequestProfile',{profile:to},user);
   }
   async function persistInquiry(user,messageId,payload){const uid=owner(user);await InquiryTransport.call('inquirySend',{uid,messageId,payload});owner(user);}
    return {syncContact,createProfile,requestProfileChange,persistInquiry,wake};
@@ -2226,10 +2251,99 @@ function open(blob,ref){
  root.CourseMedia119={summary,kind,install,rememberUpload(uid,file,blob){remember(uid+':'+file.mediaId,blob);}};install();
 })(window);
 </script>
-<script>(function(root,factory){if(typeof module === "object" && module.exports){module.exports=factory();}else{root.CourseEngine=factory();}})(typeof globalThis !== "undefined" ? globalThis : this,function(){"use strict";
+<script>
+// Academic year follows the existing Korean calendar-year promotion policy.
+function schoolYear123(now=Date.now()){return new Date(Number(now)+32400000).getUTCFullYear();}
+function getPlan123(record,grade,year=schoolYear123(),source=CourseEngine){
+ const book=JSON.parse(record?.curriculumJSON||'{"years":{}}');
+ const years=book.years||{},entries=Object.keys(years).map(Number).filter(y=>y<=year).sort((a,b)=>b-a);
+ const y=entries[0];
+ if(y)return JSON.parse(JSON.stringify(years[y][y===year?grade:1]));
+ const entry=grade===2&&record?.grade2?record.grade2:record;
+ const edits=JSON.parse(entry?.dataJSON||'{}').catalogue||{};
+ return {courses:source.courses.map(c=>({...c,...edits[c.id]})),program:defaultProgram123()};
+}
+function defaultProgram123(){
+ return {limits:{'2-1':5,'2-2':5,'3-1':6,'3-2:0':4,'3-2:1':1,'3-2:2':1},
+  credits:{total:174,kys:81,kor:8,math:8,eng:8,his:6,soc:8,sci:10,pe:10,art:6,etc:15},
+  advanced:6,msi:79,math:4,links:true,rules:[]};
+}
+function planData123(plan,source=CourseEngine){
+ const program=plan.program||defaultProgram123();
+ return {version:source.version,courses:plan.courses,program,semesters:source.semesters.map(s=>({...s,limit:s.key==='3-2'?[0,1,2].reduce((n,g)=>n+program.limits['3-2:'+g],0):program.limits[s.key]??s.limit}))};
+}
+function checkBlock123(block,rows,science){
+ if(block.op==='and'||block.op==='or')return block.items[block.op==='and'?'every':'some'](b=>checkBlock123(b,rows,science));
+ if(block.op==='not')return !checkBlock123(block.items[0],rows,science);
+ if(block.op==='always')return true;
+ if(block.op==='science')return science;
+ const picked=rows.filter(c=>(!block.ids.length||block.ids.includes(c.id))&&(!block.cats.length||block.cats.includes(c.cat))&&(!block.terms.length||block.terms.includes(c.sem))&&
+  (block.kind==='all'||block.kind==='elective'&&!c.req||block.kind==='fixed'&&c.req||block.kind==='advanced'&&c.sciAdv||block.kind===c.type));
+ if(block.op==='every')return block.ids.every(id=>picked.some(c=>c.id===id));
+ const n=block.op==='credits'?picked.reduce((sum,c)=>sum+c.cred,0):picked.length;
+ return block.cmp==='min'?n>=block.n:block.cmp==='max'?n<=block.n:n===block.n;
+}
+function runBlocks123(program,rows,track,errors,warnings,partial=false){
+ if(!program.rules.length)return;
+ for(const rule of program.rules){
+  if(partial&&(rule.level!=='error'||!['count','credits'].includes(rule.then.op)||rule.then.cmp!=='max'||!['always','science'].includes(rule.when.op)))continue;
+  if(checkBlock123(rule.when,rows,track)&&!checkBlock123(rule.then,rows,track))(rule.level==='warning'?warnings:errors).push(rule.label);
+ }
+}
+function validatePlan123(plan){
+ const fail=msg=>{throw Error(msg);},limit=(n,max=300)=>Number.isInteger(n)&&n>=0&&n<=max;
+ const cats=['국어','수학','영어','한국사','사회','과학','체육','예술','정보','제2외국어','한문','교양'],types=['공통','일반','진로','융합'],terms=['1-1','1-2','2-1','2-2','3-1','3-2'];
+ if(!plan||!Array.isArray(plan.courses)||plan.courses.length>300||!plan.courses.length)fail('과목 수를 확인하세요.');
+ const ids=new Set(),pairs=new Map(),names=new Set();
+ const courses=plan.courses.map(c=>{
+  if(typeof c.id!=='string'||!/^(?:[123][12]_s?\d\d|x_[a-f0-9]{16,32})$/.test(c.id)||ids.has(c.id))fail('과목 ID가 올바르지 않습니다.');
+  ids.add(c.id);
+  if(typeof c.name!=='string'||!c.name.trim()||c.name.length>100||!types.includes(c.type)||!cats.includes(c.cat)||!terms.includes(c.sem)||!limit(c.cred,30)||!['5단계/등급O','5단계/등급X','3단계/등급X','P/F'].includes(c.grade))fail((c.name||'과목')+'의 이름과 구성 요소를 모두 채워 주세요.');
+  if(names.has(c.sem+'|'+c.name.trim()))fail(c.name+' 과목이 같은 학기에 두 번 있습니다.');
+  names.add(c.sem+'|'+c.name.trim());
+  const row={id:c.id,name:c.name.trim(),sem:c.sem,cat:c.cat,type:c.type,grade:c.grade,cred:c.cred,req:c.req===true||c.type==='공통'};
+  if(c.sem.startsWith('1-')&&!row.req)fail('1학년은 학교 지정 과목으로 배치하세요.');
+  if(c.sem==='3-2'&&!row.req){if(![0,1,2].includes(c.g??0))fail('선택 그룹을 확인하세요.');row.g=c.g??0;}
+  if(c.sciReq){if(row.req||c.sem!=='2-1')fail('과학 중점 기초는 2학년 1학기 선택 과목에 지정하세요.');row.sciReq=true;}
+  if(c.sciAdv)row.sciAdv=true;
+  if(c.pair){if(typeof c.pair!=='string'||c.pair.length>60||row.req)fail(c.name+'의 중복 선택 조건을 확인하세요.');row.pair=c.pair;pairs.set(c.pair,(pairs.get(c.pair)||0)+1);}
+  return row;
+ });
+ const p=plan.program,d=defaultProgram123();
+ for(const k of ['limits','credits'])for(const key of Object.keys(d[k])){
+  if(!limit(p[k][key]))fail('선택 수와 학점은 0 이상의 정수로 입력하세요.');d[k][key]=p[k][key];
+ }
+ for(const k of ['advanced','msi','math']){if(!limit(p[k]))fail('과학 중점 기준을 확인하세요.');d[k]=p[k];}
+ if(courses.filter(c=>c.sciReq).length>d.limits['2-1'])fail('과학 중점 필수 과목이 2학년 1학기 선택 수보다 많습니다.');
+ for(const [k,n] of Object.entries(d.limits))if(n>courses.filter(c=>!c.req&&(c.sem==='3-2'?c.sem+':'+c.g:c.sem)===k).length)fail(k+' 학기의 선택 과목 수가 부족합니다.');
+ d.links=p.links!==false;
+ if(!Array.isArray(p.rules)||p.rules.length>100)fail('규칙은 100개까지 만들 수 있습니다.');
+ let count=0;
+ const block=(b,depth=0)=>{
+  if(!b||depth>8||++count>600)fail('조건 블록 연결 깊이와 개수를 확인하세요.');
+  const op=b.op;
+  if(['always','science'].includes(op))return {op};
+  if(['and','or','not'].includes(op)){
+   if(!Array.isArray(b.items)||!b.items.length||op==='not'&&b.items.length!==1)fail('비어 있는 연결 블록이 있습니다.');
+   return {op,items:b.items.map(x=>block(x,depth+1))};
+  }
+  if(!['count','credits','every'].includes(op)||!['all','elective','advanced','fixed',...types].includes(b.kind)||!['min','max','eq'].includes(b.cmp)||!limit(b.n,900))fail('비교 블록의 조건을 확인하세요.');
+  const filter=(arr,set)=>{if(!Array.isArray(arr)||arr.some(x=>!set.has(x)))fail('조건에 없는 학기나 과목이 연결되어 있습니다.');return [...new Set(arr)];};
+  const list=filter(b.ids,ids);if(op==='every'&&!list.length)fail('모두 이수 블록에서 과목을 선택하세요.');
+  return {op,kind:b.kind,cmp:b.cmp,n:b.n,ids:list,terms:filter(b.terms,new Set(terms)),cats:filter(b.cats,new Set(cats))};
+ };
+ d.rules=p.rules.map(r=>{
+  if(!['warning','error'].includes(r.level)||typeof r.label!=='string'||!r.label.trim()||r.label.length>180)fail('조건이 맞지 않을 때 보여 줄 문구를 입력하세요.');
+  return {level:r.level,label:r.label.trim(),when:block(r.when),then:block(r.then)};
+ });
+ return {courses,program:d};
+}
+
+(function(root,factory){if(typeof module === "object" && module.exports){module.exports=factory();}else{root.CourseEngine=factory();}})(typeof globalThis !== "undefined" ? globalThis : this,function(){"use strict";
  function create(override){
 const DATA = {"version":"2026-1-v2","courses":[{"id":"11_01","sem":"1-1","name":"공통국어 1","type":"공통","cat":"국어","grade":"5단계/등급O","req":true,"cred":4},{"id":"11_02","sem":"1-1","name":"공통수학 1","type":"공통","cat":"수학","grade":"5단계/등급O","req":true,"cred":4},{"id":"11_03","sem":"1-1","name":"공통영어 1","type":"공통","cat":"영어","grade":"5단계/등급O","req":true,"cred":3},{"id":"11_04","sem":"1-1","name":"한국사 1","type":"공통","cat":"한국사","grade":"5단계/등급O","req":true,"cred":3},{"id":"11_05","sem":"1-1","name":"통합사회 1","type":"공통","cat":"사회","grade":"5단계/등급O","req":true,"cred":3},{"id":"11_06","sem":"1-1","name":"통합과학 1","type":"공통","cat":"과학","grade":"5단계/등급O","req":true,"cred":4},{"id":"11_07","sem":"1-1","name":"과학탐구실험 1","type":"공통","cat":"과학","grade":"3단계/등급X","req":true,"cred":1},{"id":"11_08","sem":"1-1","name":"체육 1","type":"공통","cat":"체육","grade":"3단계/등급X","req":true,"cred":2},{"id":"11_09","sem":"1-1","name":"음악/미술","type":"공통","cat":"예술","grade":"3단계/등급X","req":true,"cred":2},{"id":"11_10","sem":"1-1","name":"정보/한문","type":"공통","cat":"정보","grade":"5단계/등급O","req":true,"cred":3},{"id":"12_01","sem":"1-2","name":"공통국어 2","type":"공통","cat":"국어","grade":"5단계/등급O","req":true,"cred":3},{"id":"12_02","sem":"1-2","name":"공통수학 2","type":"공통","cat":"수학","grade":"5단계/등급O","req":true,"cred":4},{"id":"12_03","sem":"1-2","name":"공통영어 2","type":"공통","cat":"영어","grade":"5단계/등급O","req":true,"cred":4},{"id":"12_04","sem":"1-2","name":"한국사 2","type":"공통","cat":"한국사","grade":"5단계/등급O","req":true,"cred":3},{"id":"12_05","sem":"1-2","name":"통합사회 2","type":"공통","cat":"사회","grade":"5단계/등급O","req":true,"cred":3},{"id":"12_06","sem":"1-2","name":"통합과학 2","type":"공통","cat":"과학","grade":"5단계/등급O","req":true,"cred":4},{"id":"12_07","sem":"1-2","name":"과학탐구실험 2","type":"공통","cat":"과학","grade":"3단계/등급X","req":true,"cred":1},{"id":"12_08","sem":"1-2","name":"체육 2","type":"공통","cat":"체육","grade":"3단계/등급X","req":true,"cred":2},{"id":"12_09","sem":"1-2","name":"미술/음악","type":"공통","cat":"예술","grade":"3단계/등급X","req":true,"cred":2},{"id":"12_10","sem":"1-2","name":"한문/정보","type":"공통","cat":"한문","grade":"5단계/등급O","req":true,"cred":3},{"id":"21_01","sem":"2-1","name":"문학","type":"일반","cat":"국어","grade":"5단계/등급O","req":true,"cred":4},{"id":"21_02","sem":"2-1","name":"대수","type":"일반","cat":"수학","grade":"5단계/등급O","req":true,"cred":4},{"id":"21_03","sem":"2-1","name":"영어 I","type":"일반","cat":"영어","grade":"5단계/등급O","req":true,"cred":4},{"id":"21_04","sem":"2-1","name":"스포츠 생활 1","type":"융합","cat":"체육","grade":"3단계/등급X","req":true,"cred":2},{"id":"21_s01","sem":"2-1","name":"주제 탐구 독서","type":"진로","cat":"국어","grade":"5단계/등급O","req":false,"cred":3},{"id":"21_s02","sem":"2-1","name":"인공지능 수학","type":"진로","cat":"수학","grade":"5단계/등급O","req":false,"cred":3},{"id":"21_s03","sem":"2-1","name":"영어 독해와 작문","type":"진로","cat":"영어","grade":"5단계/등급O","req":false,"cred":3},{"id":"21_s04","sem":"2-1","name":"세계 시민과 지리","type":"일반","cat":"사회","grade":"5단계/등급O","req":false,"cred":3},{"id":"21_s05","sem":"2-1","name":"세계사","type":"일반","cat":"사회","grade":"5단계/등급O","req":false,"cred":3},{"id":"21_s06","sem":"2-1","name":"현대사회와 윤리","type":"일반","cat":"사회","grade":"5단계/등급O","req":false,"cred":3},{"id":"21_s07","sem":"2-1","name":"정치","type":"진로","cat":"사회","grade":"5단계/등급O","req":false,"cred":3},{"id":"21_s08","sem":"2-1","name":"경제","type":"진로","cat":"사회","grade":"5단계/등급O","req":false,"cred":3},{"id":"21_s09","sem":"2-1","name":"물리학","type":"일반","cat":"과학","grade":"5단계/등급O","req":false,"cred":3,"sciReq":true},{"id":"21_s10","sem":"2-1","name":"화학","type":"일반","cat":"과학","grade":"5단계/등급O","req":false,"cred":3,"sciReq":true},{"id":"21_s11","sem":"2-1","name":"생명과학","type":"일반","cat":"과학","grade":"5단계/등급O","req":false,"cred":3,"sciReq":true},{"id":"21_s12","sem":"2-1","name":"지구과학","type":"일반","cat":"과학","grade":"5단계/등급O","req":false,"cred":3,"sciReq":true},{"id":"21_s13","sem":"2-1","name":"기초 체육 전공 실기","type":"진로","cat":"체육","grade":"5단계/등급O","req":false,"cred":3,"pair":"체육실기1"},{"id":"21_s14","sem":"2-1","name":"인공지능 기초","type":"진로","cat":"정보","grade":"5단계/등급O","req":false,"cred":3},{"id":"21_s15","sem":"2-1","name":"일본어","type":"일반","cat":"제2외국어","grade":"5단계/등급O","req":false,"cred":3},{"id":"21_s16","sem":"2-1","name":"중국어","type":"일반","cat":"제2외국어","grade":"5단계/등급O","req":false,"cred":3},{"id":"22_01","sem":"2-2","name":"화법과 언어","type":"일반","cat":"국어","grade":"5단계/등급O","req":true,"cred":4},{"id":"22_02","sem":"2-2","name":"미적분 I","type":"일반","cat":"수학","grade":"5단계/등급O","req":true,"cred":4},{"id":"22_03","sem":"2-2","name":"영어 II","type":"일반","cat":"영어","grade":"5단계/등급O","req":true,"cred":4},{"id":"22_04","sem":"2-2","name":"스포츠 생활 2","type":"융합","cat":"체육","grade":"3단계/등급X","req":true,"cred":2},{"id":"22_s01","sem":"2-2","name":"문학과 영상","type":"진로","cat":"국어","grade":"5단계/등급O","req":false,"cred":3},{"id":"22_s02","sem":"2-2","name":"기하","type":"진로","cat":"수학","grade":"5단계/등급O","req":false,"cred":3},{"id":"22_s03","sem":"2-2","name":"영어 발표와 토론","type":"진로","cat":"영어","grade":"5단계/등급O","req":false,"cred":3},{"id":"22_s04","sem":"2-2","name":"동아시아 역사 기행","type":"진로","cat":"사회","grade":"5단계/등급O","req":false,"cred":3},{"id":"22_s05","sem":"2-2","name":"법과 사회","type":"진로","cat":"사회","grade":"5단계/등급O","req":false,"cred":3},{"id":"22_s06","sem":"2-2","name":"윤리와 사상","type":"진로","cat":"사회","grade":"5단계/등급O","req":false,"cred":3},{"id":"22_s07","sem":"2-2","name":"한국지리 탐구","type":"진로","cat":"사회","grade":"5단계/등급O","req":false,"cred":3},{"id":"22_s08","sem":"2-2","name":"금융과 경제생활","type":"융합","cat":"사회","grade":"5단계/등급X","req":false,"cred":3},{"id":"22_s09","sem":"2-2","name":"역학과 에너지","type":"진로","cat":"과학","grade":"5단계/등급O","req":false,"cred":3,"sciAdv":true},{"id":"22_s10","sem":"2-2","name":"물질과 에너지","type":"진로","cat":"과학","grade":"5단계/등급O","req":false,"cred":3,"sciAdv":true},{"id":"22_s11","sem":"2-2","name":"세포와 물질대사","type":"진로","cat":"과학","grade":"5단계/등급O","req":false,"cred":3,"sciAdv":true},{"id":"22_s12","sem":"2-2","name":"지구시스템 과학","type":"진로","cat":"과학","grade":"5단계/등급O","req":false,"cred":3,"sciAdv":true},{"id":"22_s13","sem":"2-2","name":"융합과학 탐구","type":"융합","cat":"과학","grade":"5단계/등급X","req":false,"cred":3},{"id":"22_s14","sem":"2-2","name":"기초 체육 전공 실기","type":"진로","cat":"체육","grade":"5단계/등급O","req":false,"cred":3,"pair":"체육실기1"},{"id":"22_s15","sem":"2-2","name":"데이터 과학","type":"진로","cat":"정보","grade":"5단계/등급O","req":false,"cred":3},{"id":"22_s16","sem":"2-2","name":"일본어 회화","type":"진로","cat":"제2외국어","grade":"5단계/등급O","req":false,"cred":3},{"id":"22_s17","sem":"2-2","name":"중국 문화","type":"융합","cat":"제2외국어","grade":"5단계/등급O","req":false,"cred":3},{"id":"31_01","sem":"3-1","name":"독서와 작문","type":"일반","cat":"국어","grade":"5단계/등급O","req":true,"cred":3},{"id":"31_02","sem":"3-1","name":"확률과 통계","type":"일반","cat":"수학","grade":"5단계/등급O","req":true,"cred":3},{"id":"31_03","sem":"3-1","name":"심화 영어 독해와 작문","type":"진로","cat":"영어","grade":"5단계/등급O","req":true,"cred":3},{"id":"31_04","sem":"3-1","name":"스포츠 문화","type":"진로","cat":"체육","grade":"3단계/등급X","req":true,"cred":1},{"id":"31_05","sem":"3-1","name":"고시외 과목","type":"융합","cat":"교양","grade":"P/F","req":true,"cred":1},{"id":"31_s01","sem":"3-1","name":"언어생활 탐구","type":"융합","cat":"국어","grade":"5단계/등급O","req":false,"cred":3},{"id":"31_s02","sem":"3-1","name":"미적분 II","type":"진로","cat":"수학","grade":"5단계/등급O","req":false,"cred":3},{"id":"31_s03","sem":"3-1","name":"세계 문화와 영어","type":"융합","cat":"영어","grade":"5단계/등급O","req":false,"cred":3},{"id":"31_s04","sem":"3-1","name":"도시의 미래 탐구","type":"진로","cat":"사회","grade":"5단계/등급O","req":false,"cred":3},{"id":"31_s05","sem":"3-1","name":"사회와 문화","type":"일반","cat":"사회","grade":"5단계/등급O","req":false,"cred":3},{"id":"31_s06","sem":"3-1","name":"인문학과 윤리","type":"진로","cat":"사회","grade":"5단계/등급O","req":false,"cred":3},{"id":"31_s07","sem":"3-1","name":"역사로 탐구하는 현대 세계","type":"융합","cat":"사회","grade":"5단계/등급X","req":false,"cred":3},{"id":"31_s08","sem":"3-1","name":"기후변화와 지속 가능한 세계","type":"융합","cat":"사회","grade":"5단계/등급X","req":false,"cred":3,"pair":"기후지속"},{"id":"31_s09","sem":"3-1","name":"전자기와 양자","type":"진로","cat":"과학","grade":"5단계/등급O","req":false,"cred":3,"sciAdv":true,"pair":"전자기"},{"id":"31_s10","sem":"3-1","name":"화학 반응의 세계","type":"진로","cat":"과학","grade":"5단계/등급O","req":false,"cred":3,"sciAdv":true,"pair":"화학반응"},{"id":"31_s11","sem":"3-1","name":"생물의 유전","type":"진로","cat":"과학","grade":"5단계/등급O","req":false,"cred":3,"sciAdv":true,"pair":"유전"},{"id":"31_s12","sem":"3-1","name":"행성우주과학","type":"진로","cat":"과학","grade":"5단계/등급O","req":false,"cred":3,"sciAdv":true,"pair":"행성"},{"id":"31_s13","sem":"3-1","name":"기후변화와 환경생태","type":"융합","cat":"과학","grade":"5단계/등급X","req":false,"cred":3,"pair":"기후환경"},{"id":"31_s14","sem":"3-1","name":"음악 연주와 창작","type":"진로","cat":"예술","grade":"3단계/등급X","req":false,"cred":3},{"id":"31_s15","sem":"3-1","name":"미술 창작","type":"진로","cat":"예술","grade":"3단계/등급X","req":false,"cred":3},{"id":"31_s16","sem":"3-1","name":"심화 체육 전공 실기","type":"진로","cat":"체육","grade":"5단계/등급O","req":false,"cred":3,"pair":"체육실기2"},{"id":"31_s17","sem":"3-1","name":"정보 과학","type":"진로","cat":"정보","grade":"5단계/등급O","req":false,"cred":3},{"id":"31_s18","sem":"3-1","name":"일본 문화","type":"융합","cat":"제2외국어","grade":"5단계/등급O","req":false,"cred":3},{"id":"31_s19","sem":"3-1","name":"관광 중국어","type":"진로","cat":"제2외국어","grade":"5단계/등급O","req":false,"cred":3},{"id":"31_s20","sem":"3-1","name":"논리와 사고","type":"진로","cat":"교양","grade":"P/F","req":false,"cred":3,"pair":"논리"},{"id":"32_01","sem":"3-2","name":"독서 토론과 글쓰기","type":"융합","cat":"국어","grade":"5단계/등급O","req":true,"cred":3},{"id":"32_02","sem":"3-2","name":"수학과 문화","type":"융합","cat":"수학","grade":"5단계/등급O","req":true,"cred":3},{"id":"32_03","sem":"3-2","name":"심화 영어","type":"진로","cat":"영어","grade":"5단계/등급O","req":true,"cred":3},{"id":"32_04","sem":"3-2","name":"스포츠 과학","type":"진로","cat":"체육","grade":"3단계/등급X","req":true,"cred":1},{"id":"32_05","sem":"3-2","name":"고시외 과목","type":"융합","cat":"교양","grade":"P/F","req":true,"cred":1},{"id":"32_s01","sem":"3-2","name":"매체 의사소통","type":"융합","cat":"국어","grade":"5단계/등급O","req":false,"cred":3,"g":0},{"id":"32_s02","sem":"3-2","name":"경제 수학","type":"진로","cat":"수학","grade":"5단계/등급O","req":false,"cred":3,"g":0},{"id":"32_s03","sem":"3-2","name":"전문 수학","type":"진로","cat":"수학","grade":"5단계/등급O","req":false,"cred":3,"g":0},{"id":"32_s04","sem":"3-2","name":"미디어 영어","type":"융합","cat":"영어","grade":"5단계/등급O","req":false,"cred":3,"g":0},{"id":"32_s05","sem":"3-2","name":"윤리문제 탐구","type":"융합","cat":"사회","grade":"5단계/등급X","req":false,"cred":3,"g":0},{"id":"32_s06","sem":"3-2","name":"여행지리","type":"융합","cat":"사회","grade":"5단계/등급X","req":false,"cred":3,"g":0},{"id":"32_s07","sem":"3-2","name":"문화로 보는 한국사","type":"융합","cat":"사회","grade":"5단계/등급O","req":false,"cred":3,"g":0},{"id":"32_s08","sem":"3-2","name":"전자기와 양자","type":"진로","cat":"과학","grade":"5단계/등급O","req":false,"cred":3,"sciAdv":true,"pair":"전자기","g":0},{"id":"32_s09","sem":"3-2","name":"화학 반응의 세계","type":"진로","cat":"과학","grade":"5단계/등급O","req":false,"cred":3,"sciAdv":true,"pair":"화학반응","g":0},{"id":"32_s10","sem":"3-2","name":"생물의 유전","type":"진로","cat":"과학","grade":"5단계/등급O","req":false,"cred":3,"sciAdv":true,"pair":"유전","g":0},{"id":"32_s11","sem":"3-2","name":"행성우주과학","type":"진로","cat":"과학","grade":"5단계/등급O","req":false,"cred":3,"sciAdv":true,"pair":"행성","g":0},{"id":"32_s12","sem":"3-2","name":"음악 감상과 비평","type":"진로","cat":"예술","grade":"3단계/등급X","req":false,"cred":3,"g":0},{"id":"32_s13","sem":"3-2","name":"미술 감상과 비평","type":"진로","cat":"예술","grade":"3단계/등급X","req":false,"cred":3,"g":0},{"id":"32_s14","sem":"3-2","name":"심화 체육 전공 실기","type":"진로","cat":"체육","grade":"5단계/등급O","req":false,"cred":3,"pair":"체육실기2","g":0},{"id":"32_s15","sem":"3-2","name":"소프트웨어와 생활","type":"융합","cat":"정보","grade":"5단계/등급O","req":false,"cred":3,"g":0},{"id":"32_s16","sem":"3-2","name":"심화 일본어","type":"진로","cat":"제2외국어","grade":"5단계/등급O","req":false,"cred":3,"g":0},{"id":"32_s17","sem":"3-2","name":"중국어 회화","type":"진로","cat":"제2외국어","grade":"5단계/등급O","req":false,"cred":3,"g":0},{"id":"32_s18","sem":"3-2","name":"논리와 사고","type":"진로","cat":"교양","grade":"P/F","req":false,"cred":3,"pair":"논리","g":0},{"id":"32_s19","sem":"3-2","name":"기후변화와 지속 가능한 세계","type":"융합","cat":"사회","grade":"5단계/등급X","req":false,"cred":3,"pair":"기후지속","g":1},{"id":"32_s20","sem":"3-2","name":"사회문제 탐구","type":"융합","cat":"사회","grade":"5단계/등급X","req":false,"cred":3,"g":1},{"id":"32_s21","sem":"3-2","name":"과학의 역사와 문화","type":"융합","cat":"과학","grade":"5단계/등급X","req":false,"cred":3,"g":2},{"id":"32_s22","sem":"3-2","name":"기후변화와 환경생태","type":"융합","cat":"과학","grade":"5단계/등급X","req":false,"cred":3,"pair":"기후환경","g":2}],"semesters":[{"key":"1-1","title":"1학년 1학기","limit":0},{"key":"1-2","title":"1학년 2학기","limit":0},{"key":"2-1","title":"2학년 1학기","limit":5},{"key":"2-2","title":"2학년 2학기","limit":5},{"key":"3-1","title":"3학년 1학기","limit":6},{"key":"3-2","title":"3학년 2학기","limit":6}]};
   const effective=override||DATA;
+  const program=effective.program||defaultProgram123(),C=program.credits;
   const courses = effective.courses.map(c => Object.freeze(c));
   const semesters = effective.semesters.map(s => Object.freeze(s));
   const byId = new Map(courses.map(c => [c.id, c]));
@@ -2240,6 +2354,7 @@ const DATA = {"version":"2026-1-v2","courses":[{"id":"11_01","sem":"1-1","name":
     {key:'3-1',sem:'3-1',limit:6}, {key:'3-2:0',sem:'3-2',g:0,limit:4},
     {key:'3-2:1',sem:'3-2',g:1,limit:1}, {key:'3-2:2',sem:'3-2',g:2,limit:1}
   ];
+  for(const g of groupDefs)g.limit=program.limits[g.key];
   const groupOf = c => c.sem === '3-2' ? c.sem+':'+c.g : c.sem;
   const groupMap = new Map(groupDefs.map(g=>[g.key,g]));
   const unique = value => Array.isArray(value) ? [...new Set(value.filter(x=>typeof x==='string'))] : [];
@@ -2277,22 +2392,23 @@ const DATA = {"version":"2026-1-v2","courses":[{"id":"11_01","sem":"1-1","name":
     if(required.some(id=>!chosen.has(id)))errors.push('학교 지정 필수 과목이 누락되었습니다.');
     for(const g of groupDefs){const count=g.sem==='3-2'?groups[g.g]:counts[g.sem];
       if(count!==g.limit)errors.push((semesters.find(s=>s.key===g.sem).title)+(g.sem==='3-2'?' '+(g.g===0?'택4':'택1-'+g.g):'')+'는 '+g.limit+'과목을 선택해야 합니다. (현재 '+count+'과목)');}
-    if(totals.total!==174)errors.push('총 교과 학점은 174학점이어야 합니다. (현재 '+totals.total+'학점)');
-    if(totals.kys>81)errors.push('국·영·수 합계가 81학점을 초과합니다. (현재 '+totals.kys+'학점)');
-    const minima={kor:8,math:8,eng:8,his:6,soc:8,sci:10,pe:10,art:6,etc:15};
+    if(totals.total!==C.total)errors.push('총 교과 학점은 '+C.total+'학점이어야 합니다. (현재 '+totals.total+'학점)');
+    if(totals.kys>C.kys)errors.push('국·영·수 합계가 '+C.kys+'학점을 초과합니다. (현재 '+totals.kys+'학점)');
+    const {total:_t,kys:_k,...minima}=C;
     const labels={kor:'국어',math:'수학',eng:'영어',his:'한국사',soc:'사회',sci:'과학',pe:'체육',art:'예술',etc:'정보·제2외국어·한문·교양'};
     for(const [key,min]of Object.entries(minima))if(totals[key]<min)errors.push(labels[key]+' 최소 '+min+'학점을 충족하지 못했습니다. (현재 '+totals[key]+'학점)');
     if(input.sciTrack===true){
-      if(baseScience.some(id=>!chosen.has(id)))errors.push('과학 중점 과정은 물리학 · 화학 · 생명과학 · 지구과학이 모두 필요합니다.');
-      if(advanced<6)errors.push('과학 중점 심화 지정 과목은 6과목 이상이어야 합니다. (현재 '+advanced+'과목)');
-      if(totals.msi<79)errors.push('과학 중점 수학·과학·정보 합계는 79학점 이상이어야 합니다. (현재 '+totals.msi+'학점)');
-      if(mathElectives<4)warnings.push('과학 중점 과정은 수학 선택과목 4과목 이상을 권장합니다.');
+      if(baseScience.some(id=>!chosen.has(id)))errors.push('과학 중점 과정은 '+baseScience.map(id=>byId.get(id).name).join(' · ')+' 과목이 모두 필요합니다.');
+      if(advanced<program.advanced)errors.push('과학 중점 심화 지정 과목은 '+program.advanced+'과목 이상이어야 합니다. (현재 '+advanced+'과목)');
+      if(totals.msi<program.msi)errors.push('과학 중점 수학·과학·정보 합계는 '+program.msi+'학점 이상이어야 합니다. (현재 '+totals.msi+'학점)');
+      if(mathElectives<program.math)warnings.push('과학 중점 과정은 수학 선택과목 '+program.math+'과목 이상을 권장합니다.');
     }
     const links=[['21_s09',['22_s09'],'역학과 에너지'],['21_s10',['22_s10'],'물질과 에너지'],['21_s11',['22_s11'],'세포와 물질대사'],['21_s12',['22_s12'],'지구시스템 과학'],['21_s09',['31_s09','32_s08'],'전자기와 양자'],['21_s10',['31_s10','32_s09'],'화학 반응의 세계'],['21_s11',['31_s11','32_s10'],'생물의 유전'],['21_s12',['31_s12','32_s11'],'행성우주과학']];
-    for(const [base,advancedIds,name]of links)if(!chosen.has(base)&&advancedIds.some(id=>chosen.has(id)))warnings.push(name+((name.charCodeAt(name.length-1)-0xAC00)%28===0?'는 ':'은 ')+byId.get(base).name+'과 연계되므로 '+byId.get(base).name+'을 듣는 것을 권장드립니다.');
+    for(const [base,advancedIds,name]of links)if(program.links&&byId.has(base)&&!chosen.has(base)&&advancedIds.some(id=>chosen.has(id)))warnings.push(name+((name.charCodeAt(name.length-1)-0xAC00)%28===0?'는 ':'은 ')+byId.get(base).name+'과 연계되므로 '+byId.get(base).name+'을 듣는 것을 권장드립니다.');
+    runBlocks123(program,ids.map(id=>byId.get(id)).filter(Boolean),input.sciTrack===true,errors,warnings);
     return {valid:errors.length===0,errors,warnings,totals,counts,groups,advanced,mathElectives};
   }
-  function partialError(ids) {
+  function partialError(ids,track=false) {
     const counts=new Map(),pairs=new Set();let kys=0;
     for(const id of ids){const c=byId.get(id);if(!c)continue;
       if(['국어','수학','영어'].includes(c.cat))kys+=c.cred;
@@ -2300,7 +2416,8 @@ const DATA = {"version":"2026-1-v2","courses":[{"id":"11_01","sem":"1-1","name":
       if(groupMap.has(key)&&count>groupMap.get(key).limit)return semesters.find(s=>s.key===c.sem).title+'의 '+(c.sem==='3-2'?'이 선택 그룹에서 ':'선택과목 중 ')+groupMap.get(key).limit+'과목을 이미 선택했습니다. 다른 과목의 선택을 해제하면 이 과목을 선택할 수 있습니다.';
       if(c.pair){if(pairs.has(c.pair))return c.name+' 과목이 다른 학기와 중복됩니다.';pairs.add(c.pair);}
     }
-    if(kys>81)return '국·영·수 합계 81학점을 초과합니다.';
+    const faults=[];runBlocks123(program,Array.from(ids,x=>byId.get(x)).filter(Boolean),track,faults,[],true);if(faults.length)return faults[0];
+    if(kys>C.kys)return '국·영·수 합계 '+C.kys+'학점을 초과합니다.';
     return '';
   }
   function canToggle(input,id) {
@@ -2310,7 +2427,7 @@ const DATA = {"version":"2026-1-v2","courses":[{"id":"11_01","sem":"1-1","name":
     if(state.sciTrack&&c.sciReq)return {ok:false,reason:'과학 중점 과정 필수 과목입니다.',state};
     const selected=new Set(state.courses);
     if(selected.has(id))selected.delete(id);
-    else{selected.add(id);const reason=partialError(selected);if(reason)return {ok:false,reason,state};}
+    else{selected.add(id);const reason=partialError(selected,state.sciTrack);if(reason)return {ok:false,reason,state};}
     return {ok:true,reason:'',state:normalize({...state,courses:[...selected]})};
   }
   function toggleTrack(input) {
@@ -2318,8 +2435,8 @@ const DATA = {"version":"2026-1-v2","courses":[{"id":"11_01","sem":"1-1","name":
     if(state.sciTrack)return {ok:true,reason:'',state:normalize({...state,sciTrack:false,courses:state.courses.filter(id=>!baseScience.includes(id))})};
     const selected=new Set([...state.courses,...baseScience]);
     const nonSci=courses.filter(c=>c.sem==='2-1'&&!c.req&&!c.sciReq&&selected.has(c.id));
-    nonSci.slice(1).forEach(c=>selected.delete(c.id));
-    return {ok:true,reason:nonSci.length>1?'과학 중점 필수 지정으로 인해 기존 선택 과목이 취소되었습니다.':'',state:normalize({...state,courses:[...selected],sciTrack:true})};
+    const spare=Math.max(0,program.limits['2-1']-baseScience.length);nonSci.slice(spare).forEach(c=>selected.delete(c.id));
+    return {ok:true,reason:nonSci.length>spare?'과학 중점 필수 지정으로 인해 기존 선택 과목이 취소되었습니다.':'',state:normalize({...state,courses:[...selected],sciTrack:true})};
   }
   // Specific majors precede general words. In particular, 천문학 must not match 문학.
   const careerRules=[
@@ -2346,30 +2463,30 @@ const DATA = {"version":"2026-1-v2","courses":[{"id":"11_01","sem":"1-1","name":
     const text=String(keyword).slice(0,500),matched=careerRules.find(r=>r.test.test(text));
     const primary=new Set(matched?.primary||[]),targets=new Set([...(matched?.primary||[]),...(matched?.names||[])]);
     const pairNames=[...new Set(courses.filter(c=>c.pair).map(c=>c.pair))];
-    const pairBit=c=>c.pair?1<<pairNames.indexOf(c.pair):0;
+    const pairBit=c=>c.pair?BigInt(1)<<BigInt(pairNames.indexOf(c.pair)):BigInt(0);
     const fixedPairs=new Set([...fixed].map(id=>byId.get(id).pair).filter(Boolean));
     // The existing school's validation criteria are unchanged.
     const metric=c=>[['국어','수학','영어'].includes(c.cat)?c.cred:0,c.cat==='사회'?c.cred:0,c.cat==='예술'?c.cred:0,['정보','제2외국어','한문','교양'].includes(c.cat)?c.cred:0,['수학','과학','정보'].includes(c.cat)?c.cred:0,c.sciAdv?1:0];
     const add=(a,b)=>a.map((v,i)=>v+b[i]);
     const base=required.reduce((sum,id)=>add(sum,metric(byId.get(id))),Array(6).fill(0));
-    const minima=[0,8,6,15,state.sciTrack?79:0,state.sciTrack?6:0];
+    const minima=[0,C.soc,C.art,C.etc,state.sciTrack?program.msi:0,state.sciTrack?program.advanced:0];
     const score=c=>(primary.has(c.name)?5000:targets.has(c.name)?500:0)+(state.sciTrack&&c.sciAdv?20:0)+(state.sciTrack&&c.cat==='수학'?10:0);
     const prepared=new Map(courses.map(c=>[c.id,{c,bit:pairBit(c),m:metric(c),score:score(c)-(targets.has(c.name)?0:metric(c)[0])}]));
     const tasks=groupDefs.map(g=>{
       const sem=g.sem,limit=g.limit;
       const all=courses.filter(c=>!c.req&&groupOf(c)===g.key),mandatory=all.filter(c=>fixed.has(c.id));
       const optional=all.filter(c=>!fixed.has(c.id)&&(!c.pair||!fixedPairs.has(c.pair))).map(c=>prepared.get(c.id)),need=limit-mandatory.length,options=new Map();
-      let initialMask=0,initialMetrics=Array(6).fill(0),initialValue=0;
+      let initialMask=BigInt(0),initialMetrics=Array(6).fill(0),initialValue=0;
       for(const c of mandatory){const p=prepared.get(c.id);initialMask|=p.bit;initialMetrics=add(initialMetrics,p.m);initialValue+=p.score;}
       function emit(chosen,mask,m,value){
         // No future semester can distinguish candidates with the same constraints.
         // Keep the better career choice before searching combinations of semesters.
-        const key=mask+'|'+m.join(','),previous=options.get(key);
+        const key=mask+'|'+m.join(',')+(program.rules.length?'|'+chosen.join(','):''),previous=options.get(key);
         if(!previous||value>previous.score)options.set(key,{ids:[...mandatory.map(c=>c.id),...chosen],mask,m,score:value});
       }
       function combine(start,left,chosen,mask,m,value){if(left===0){emit(chosen,mask,m,value);return;}
         for(let i=start;i<=optional.length-left;i++){const p=optional[i];if(mask&p.bit)continue;const next=add(m,p.m);
-          if(base[0]+next[0]>81)continue;
+          if(base[0]+next[0]>C.kys)continue;
           chosen.push(p.c.id);combine(i+1,left-1,chosen,mask|p.bit,next,value+p.score);chosen.pop();
         }}
       if(need>=0)combine(0,need,[],initialMask,initialMetrics,initialValue);
@@ -2387,11 +2504,11 @@ const DATA = {"version":"2026-1-v2","courses":[{"id":"11_01","sem":"1-1","name":
       // Bound both the initial feasibility search and extra work after a valid result.
       // A bounded result is never described as a globally optimal configuration.
       if(++nodes>MAX_NODES||answer&&nodes-lastImprovement>IMPROVEMENT_BUDGET){limited=true;return;}
-      if(value+remaining[index].score<=bestScore||total[0]+remaining[index].min[0]>81)return;
+      if(value+remaining[index].score<=bestScore||total[0]+remaining[index].min[0]>C.kys)return;
       for(let k=1;k<6;k++)if(total[k]+remaining[index].max[k]<minima[k])return;
       if(index===tasks.length){const candidate={courses:[...required,...ids],pinned:[...state.pinned],sciTrack:state.sciTrack};
         if(analyze(candidate).valid){answer=candidate;bestScore=value;lastImprovement=nodes;}return;}
-      const key=index+':'+mask+':'+total[0]+':'+total.slice(1).map((v,i)=>Math.min(v,minima[i+1])).join(',');
+      const key=index+':'+mask+':'+(program.rules.length?ids.join(','):'')+':'+total[0]+':'+total.slice(1).map((v,i)=>Math.min(v,minima[i+1])).join(',');
       if((visited.get(key)??-Infinity)>=value)return;visited.set(key,value);
       for(const option of tasks[index].options){if(mask&option.mask)continue;
         if(value+option.score+remaining[index+1].score<=bestScore)break;
@@ -2399,12 +2516,12 @@ const DATA = {"version":"2026-1-v2","courses":[{"id":"11_01","sem":"1-1","name":
         if(limited)return;
       }
     }
-    search(0,0,base,[],0);
+    search(0,BigInt(0),base,[],0);
     if(!answer)return {ok:false,state,reason:limited?'정해진 탐색 범위에서 조건에 맞는 구성을 찾지 못했습니다. 고정 과목을 줄여 다시 시도해주세요.':'고정 과목을 유지하면서 모든 이수 조건을 만족하는 구성이 없습니다.'};
     const missingPrimary=[...primary].filter(name=>!answer.courses.some(id=>byId.get(id).name===name));
     return {ok:true,state:normalize(answer),reason:targets.size?'이수 조건을 확인한 진로 맞춤 구성을 만들었습니다.':'이수 조건을 확인한 기본 구성을 만들었습니다. 진로 키워드를 입력하면 선호 과목을 반영합니다.',missingPrimary};
   }
-  return Object.freeze({version:effective.version,courses:Object.freeze(courses),semesters:Object.freeze(semesters),normalize,analyze,canToggle,toggleTrack,recommend});
+  return Object.freeze({version:effective.version,program,courses:Object.freeze(courses),semesters:Object.freeze(semesters),normalize,analyze,canToggle,toggleTrack,recommend});
  }
  return Object.freeze({...create(),create});
 });
@@ -3227,7 +3344,7 @@ function readOnce(ref){return new Promise((resolve,reject)=>{let done=false;cons
 function localSave(){return App.cache.write(stateKey(uid),{state,dirty,revision});}
 function currentName(){return profile.name?(profile.classNum&&profile.studentNum?`${Course119.grade(profile,Date.parse(user?.metadata?.creationTime)||Date.now(),1)}학년 ${profile.classNum}반 ${profile.studentNum}번 ${profile.name}`:profile.name):'익명 사용자';}
 function apply(next){SystemGuides.write($('recommendResult'),'');state=E.normalize(next);dirty=true;conflict=false;localSave();render();SystemGuides.write($('saveStatus'),App.offline||!user?'기기에 저장됨':'기기 저장됨 · 서버 저장 대기');clearTimeout(saveTimer);saveTimer=setTimeout(()=>flush(),450);}
-async function flush(){clearTimeout(saveTimer);if(!dirty||saving||!readyForSave||conflict||!user||!App.db)return !dirty;const owner=uid,version=epoch,snapshot=JSON.stringify(state),expected=revision;const data=JSON.parse(snapshot),saveToken=++saveGeneration;saving=true;SystemGuides.write($('saveStatus'),'서버 저장 중');try{const result=await App.db.ref('v2/selections/'+owner).transaction(old=>{if((old?.revision||0)!==expected)return;return {...data,revision:expected+1,updatedAt:serverTime()};},undefined,false);if(version!==epoch)return false;if(!result.committed){conflict=true;SystemGuides.write($('saveStatus'),'다른 기기 변경과 충돌 · 여기를 눌러 해결');return false;}revision=expected+1;dirty=JSON.stringify(state)!==snapshot;App.cloud?.publishSelection?.().catch(error=>reportConnectionIssue('statistics',error));localSave();clearConnectionIssue('save');SystemGuides.write($('saveStatus'),dirty?'추가 변경 저장 대기':'서버 저장 완료');return !dirty;}catch(e){if(version===epoch){SystemGuides.write($('saveStatus'),'기기 저장됨 · 서버 저장 실패');reportConnectionIssue('save',e);App.toast(App.error(e),false,true);}return false;}finally{if(saveToken===saveGeneration)saving=false;if(dirty&&!conflict&&version===epoch&&navigator.onLine)setTimeout(()=>{if($('saveStatus').textContent==='추가 변경 저장 대기')flush();},500);}}
+async function flush(){clearTimeout(saveTimer);if(!dirty||saving||!readyForSave||conflict||!user||!App.db)return !dirty;const owner=uid,version=epoch,snapshot=JSON.stringify(state),expected=revision;const data=JSON.parse(snapshot),saveToken=++saveGeneration;saving=true;SystemGuides.write($('saveStatus'),'서버 저장 중');try{const result=await ([...data.courses,...data.pinned].some(id=>id.startsWith('x_'))?School123.call('studio123Store',{kind:'selections',data,expected}):App.db.ref('v2/selections/'+owner).transaction(old=>{if((old?.revision||0)!==expected)return;return {...data,revision:expected+1,updatedAt:serverTime()};},undefined,false));if(version!==epoch)return false;if(!result.committed){conflict=true;SystemGuides.write($('saveStatus'),'다른 기기 변경과 충돌 · 여기를 눌러 해결');return false;}revision=expected+1;dirty=JSON.stringify(state)!==snapshot;App.cloud?.publishSelection?.().catch(error=>reportConnectionIssue('statistics',error));localSave();clearConnectionIssue('save');SystemGuides.write($('saveStatus'),dirty?'추가 변경 저장 대기':'서버 저장 완료');return !dirty;}catch(e){if(version===epoch){SystemGuides.write($('saveStatus'),'기기 저장됨 · 서버 저장 실패');reportConnectionIssue('save',e);App.toast(App.error(e),false,true);}return false;}finally{if(saveToken===saveGeneration)saving=false;if(dirty&&!conflict&&version===epoch&&navigator.onLine)setTimeout(()=>{if($('saveStatus').textContent==='추가 변경 저장 대기')flush();},500);}}
 $('saveStatus').tabIndex=0;$('saveStatus').role='button';$('saveStatus').onclick=async()=>{if(!conflict&&(connectionIssues.size||user&&!readyForSave)){showConnectionIssues();return;}if(!user)return App.toast('현재 과목 구성은 이 기기에 저장됩니다. 로그인하면 계정에 저장할 수 있습니다.');if(saving)return App.toast('과목 구성을 서버에 저장하고 있습니다.');if(!conflict&&!dirty)return App.toast('현재 과목 구성이 이미 저장되어 있습니다.');const owner=uid,ver=epoch;try{if(conflict){if(!await SiteConfirm('다른 기기의 최신 선택을 불러오시겠습니까? 현재 기기 구성은 충돌 백업으로 남깁니다.'))return;App.cache.write('gimpo_v2_conflict_'+uid,{state,savedAt:Date.now()});const snap=await readOnce(App.db.ref('v2/selections/'+owner));if(ver!==epoch||owner!==uid)return;const val=snap.val();state=E.normalize(val||{});revision=val?.revision||0;dirty=false;conflict=false;localSave();render();SystemGuides.write($('saveStatus'),'최신 구성 불러옴');}else await flush();}catch(error){if(ver===epoch)App.toast(App.error(error),false,true);}};$('saveStatus').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('saveStatus').click();}};
 function render(){
  const a=E.analyze(state);
@@ -3237,7 +3354,7 @@ function render(){
  });
  queueTrackOffer();
  const rows=[[['total','총 교과 학점',174],['kys','국·영·수 제한',81]],[['kor','국어',8],['math','수학',8],['eng','영어',8]],[['his','한국사',6],['soc','사회',8],['sci','과학',10]],[['pe','체육',10],['art','예술',6]],[['info','정보',0],['msi','수학/과학/정보',state.sciTrack?79:0],['etc','정보/외국어/한문/교양',15]]];
- $('stats').replaceChildren(...rows.map(specs=>{const row=make('div','stats-grid-'+specs.length);for(const [key,label,target]of specs){const item=make('div','stat-item'),value=make('div','stat-value'),v=a.totals[key]||0;const good=key==='total'?v===target:key==='kys'?v<=target:!target||v>=target;const number=make('span','stat-val-left'+(target?(good?' color-green':' color-red'):''),v);number.id='val-'+key;value.append(number,make('span','stat-val-right',target?'/ '+target:''));item.append(make('div','stat-title',label),value);row.append(item);}return row;}));
+ $('stats').replaceChildren(...rows.map(specs=>{const row=make('div','stats-grid-'+specs.length);for(const [key,label,oldTarget]of specs){const target=E.program.credits[key]??(key==='msi'&&state.sciTrack?E.program.msi:oldTarget);const item=make('div','stat-item'),value=make('div','stat-value'),v=a.totals[key]||0;const good=key==='total'?v===target:key==='kys'?v<=target:!target||v>=target;const number=make('span','stat-val-left'+(target?(good?' color-green':' color-red'):''),v);number.id='val-'+key;value.append(number,make('span','stat-val-right',target?'/ '+target:''));item.append(make('div','stat-title',label),value);row.append(item);}return row;}));
  renderCourses($('courseList'),false,a);renderCourses($('recommendList'),true,E.analyze(recommendationState()));if($('validation').childNodes.length)validation();
 }
 function courseInfo(c,stat=false){const main=make('div',stat?'stat-rate-main':'course-main'),top=make('div','course-top'),name=make('span','course-name',c.name.replace(/(\D)(\d)$/,'$1 $2'));name.title=c.name;top.append(name);const tags=make('div','course-tags');let grade='tag-grade-5';if(c.grade.includes('3단계'))grade='tag-grade-3';if(c.grade==='5단계/등급X')grade='tag-grade-5nx';if(c.grade==='P/F')grade='tag-grade-pf';tags.append(make('span','tag tag-type-'+c.type,c.type),make('span','tag tag-category',c.cat),make('span','tag '+grade,c.grade));if(stat)tags.append(make('span','tag stat-credits',c.cred+'학점'));main.append(top,tags);return main;}
@@ -3267,11 +3384,11 @@ function renderCourses(target,recommend,a=E.analyze(state)){
  for(const sem of E.semesters){
   if(recommend&&sem.limit===0)continue;
   const section=make('div',recommend?'ai-semester-wrap':'accordion'+(open.has(sem.key)?' open':''));section.dataset.sem=sem.key;
-  const title=make(recommend?'div':'button',recommend?'ai-semester-title':'accordion-header');if(!recommend)title.type='button';const text=make('span','',sem.title),complete=sem.key==='3-2'?a.groups[0]===4&&a.groups[1]===1&&a.groups[2]===1:a.counts[sem.key]===sem.limit;const circle=make('span','sem-circle '+(complete?'circle-green':'circle-red'),'●');circle.setAttribute('aria-label',complete?'선택 완료':'선택 미완료');const name=make('span');name.append(text,circle);title.append(name);
+  const title=make(recommend?'div':'button',recommend?'ai-semester-title':'accordion-header');if(!recommend)title.type='button';const text=make('span','',sem.title),complete=sem.key==='3-2'?[0,1,2].every(g=>a.groups[g]===E.program.limits['3-2:'+g]):a.counts[sem.key]===sem.limit;const circle=make('span','sem-circle '+(complete?'circle-green':'circle-red'),'●');circle.setAttribute('aria-label',complete?'선택 완료':'선택 미완료');const name=make('span');name.append(text,circle);title.append(name);
   const grid=make('div','accordion-inner');if(recommend)grid.style.paddingTop='0';
   const courses=E.courses.filter(c=>c.sem===sem.key);courses.filter(c=>c.req).forEach(c=>grid.append(courseCard(c,recommend)));
   const addGroup=(label,list)=>{if(!list.length)return;grid.append(make('div','special-select-label',label));list.forEach(c=>grid.append(courseCard(c,recommend)));};
-  if(sem.key==='3-2'){for(const group of [0,1,2])addGroup(group===0?'선택 택 4':'선택 택 1 ('+group+')',courses.filter(c=>!c.req&&c.g===group));}else addGroup('선택 택 '+sem.limit,courses.filter(c=>!c.req));
+  if(sem.key==='3-2'){for(const group of [0,1,2])addGroup('선택 택 '+E.program.limits['3-2:'+group]+(group?' ('+group+')':''),courses.filter(c=>!c.req&&c.g===group));}else addGroup('선택 택 '+sem.limit,courses.filter(c=>!c.req));
   section.append(title);
   if(recommend)section.append(grid);else{
    const icon=make('span','icon',open.has(sem.key)?'▲':'▼'),wrap=make('div','accordion-content');title.append(icon);wrap.id='course-sem-'+sem.key;wrap.hidden=!open.has(sem.key);wrap.style.maxHeight=wrap.hidden?'0':'none';title.setAttribute('aria-controls',wrap.id);title.setAttribute('aria-expanded',String(!wrap.hidden));wrap.append(grid);section.append(wrap);
@@ -3511,17 +3628,21 @@ function renderSlots(){if(slotDragActive())return;for(const target of [$('slots'
  if(slot.source119!=='secundus')add('삭제',async()=>{if(!await SiteConfirm('저장 구성을 삭제하시겠습니까?'))return;const owner=uid,ver=epoch;if(user)await App.db.ref('v2/slots/'+owner+'/'+slot.id).remove();if(ver!==epoch||owner!==uid)return;delete slots[slot.id];App.cache.write('gimpo_v2_slots_'+owner,slots);renderSlots();},'remove');
  add('불러오기',async()=>{if(await SiteConfirm('현재 선택을 이 구성으로 바꿀까요?')){if(target.id==='aiSlots')draftSave(slot);else{apply(slot);validation();}}});box.append(actions);target.append(box);}}}
 
-async function saveSlot(slot){const owner=uid;if(user)await App.db.ref(`v2/slots/${owner}/${slot.id}`).set(slot);if(owner!==uid)return;slots[slot.id]=slot;App.cache.write('gimpo_v2_slots_'+uid,slots);renderSlots();App.toast('구성을 저장했습니다.');}
+async function saveSlot(slot){const owner=uid;if(user&&[...slot.courses,...slot.pinned||[]].some(id=>id.startsWith('x_')))await School123.call('studio123Store',{kind:'slots',data:slot});else if(user)await App.db.ref(`v2/slots/${owner}/${slot.id}`).set(slot);if(owner!==uid)return;slots[slot.id]=slot;App.cache.write('gimpo_v2_slots_'+uid,slots);renderSlots();App.toast('구성을 저장했습니다.');}
 document.querySelectorAll('.saveSlot').forEach(b=>b.onclick=async()=>{if(Object.keys(slots).length>=30)return App.toast('저장 구성은 최대 30개입니다.');const input=prompt('저장할 구성 이름 (40자 이하)');if(input===null)return;const name=input.trim();if(!name)return App.toast('저장 구성의 이름을 입력해 주세요.');if(name.length>40)return App.toast('이름은 40자 이하로 입력해주세요.');try{await saveSlot({id:crypto.randomUUID(),name,...(b.closest('#panel-3')?recommendationState():state)});}catch(e){App.toast(App.error(e),false,true);}});
 document.querySelectorAll('.printBtn').forEach(b=>b.onclick=()=>Course119.printSelection(E,b.closest('#panel-3')?recommendationState():state,currentName()));
 function appendMessage(target,m,{scroll=true,id}={}){
  const time=Number(m.timestamp)||Date.now(),date=new Date(time).toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
  if(target.lastElementChild?.dataset.date!==date){const separator=make('div','date-separator');separator.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>';separator.append(document.createTextNode(date));target.append(separator);}
- const row=make('div',m.role==='user'?'msg-row-user':'msg-row-ai'),bubble=make('div','chat-bubble '+(m.role==='user'?'chat-user':'chat-ai'),(target===$('aiMessages')&&m.role==='assistant'?String(m.text||'').replace(/과학중점/g,'과학 중점'):m.text||'')),stamp=make('div','msg-time',new Date(time).toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'}));row.dataset.date=date;if(id)row.dataset.messageId=id;bubble.style.whiteSpace='pre-wrap';if(m.role==='user')row.append(stamp,bubble);else row.append(bubble,stamp);target.append(row);const mediaGroup=make('div','media-grid119');if(m.images?.length)bubble.append(mediaGroup);for(const [index,image] of (Array.isArray(m.images)?m.images:[]).entries()){const holder=make('div','media-cell119');mediaGroup.append(holder);App.imageElement({...image,gallery:target===$('inquiryMessages')?{room:uid,id,index,entries:()=>galleryMessages121}:null,senderName:m.senderName||(m.role==='user'?'학생':'개발자'),timestamp:m.timestamp}).then(node=>{if(row.isConnected&&holder.isConnected){node.classList.add('chat-image-wrap');node.querySelector('img')?.classList.add('chat-image');node.querySelector('a')?.classList.add('img-download-btn');holder.append(node);if(scroll)target.scrollTop=target.scrollHeight;else inquiryScroll.refresh();}else App.releaseImages(node);});}if(scroll)target.scrollTop=target.scrollHeight;return row;
+ const row=make('div',m.role==='user'?'msg-row-user':'msg-row-ai'),bubble=make('div','chat-bubble '+(m.role==='user'?'chat-user':'chat-ai'),(target===$('aiMessages')&&m.role==='assistant'?String(m.text||'').replace(/과학중점/g,'과학 중점'):m.text||'')),stamp=make('div','msg-time',new Date(time).toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'}));row.dataset.date=date;if(id)row.dataset.messageId=id;
+ if(target===$('inquiryMessages')&&['teacher','admin'].includes(m.role)){
+  bubble.classList.add(m.role==='teacher'?'teacher123':'admin123');
+  bubble.prepend(make('strong','staff123',m.role==='teacher'?m.senderName||'담임 선생님':'관리자'));
+ }bubble.style.whiteSpace='pre-wrap';if(m.role==='user')row.append(stamp,bubble);else row.append(bubble,stamp);target.append(row);const mediaGroup=make('div','media-grid119');if(m.images?.length)bubble.append(mediaGroup);for(const [index,image] of (Array.isArray(m.images)?m.images:[]).entries()){const holder=make('div','media-cell119');mediaGroup.append(holder);App.imageElement({...image,gallery:target===$('inquiryMessages')?{room:uid,id,index,entries:()=>galleryMessages121}:null,senderName:m.senderName||(m.role==='user'?'학생':'개발자'),timestamp:m.timestamp}).then(node=>{if(row.isConnected&&holder.isConnected){node.classList.add('chat-image-wrap');node.querySelector('img')?.classList.add('chat-image');node.querySelector('a')?.classList.add('img-download-btn');holder.append(node);if(scroll)target.scrollTop=target.scrollHeight;else inquiryScroll.refresh();}else App.releaseImages(node);});}if(scroll)target.scrollTop=target.scrollHeight;return row;
 }
 const inquiryScroll=ChatScroll.create({container:$('inquiryMessages'),button:$('inquiryJump')});
 let inquiryLoaded=false,inquiryKeys=new Set(),galleryMessages121=[];
-function renderInquiryWelcome(box,timestamp){box.replaceChildren();appendMessage(box,{role:'assistant',timestamp,text:'안녕하세요! 개발자입니다.\n수강신청과 관련하여 궁금한 점이나 사이트 오류, 건의사항이 있다면 자유롭게 문의해 주세요.\n(확인하는 대로 최대한 빠르게 답변드리겠습니다!)'},{scroll:false,id:'welcome'});}
+function renderInquiryWelcome(box,timestamp){box.replaceChildren();appendMessage(box,{role:'assistant',timestamp,text:'안녕하세요! 관리자와 담임 선생님이 함께 확인하는 문의방입니다.\n수강신청과 관련하여 궁금한 점이나 사이트 오류, 건의사항이 있다면 자유롭게 문의해 주세요.\n(확인하는 대로 최대한 빠르게 답변드리겠습니다!)'},{scroll:false,id:'welcome'});}
 function renderInquiries(snapshot){
  const entries=[];
  // Firebase forEach stops on a truthy return value. Never return the message DOM node.
@@ -3623,7 +3744,7 @@ try{
 finally{inquiryBusy=false;CourseFeedback.sending($('inquirySend'),false);CourseFeedback.gate($('inquirySend'),false,CourseFeedback.sendingText);CourseFeedback.gate($('attachBtn'),false,CourseFeedback.sendingText);renderFiles();}
 };
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).close());
-for(let i=1;i<=12;i++)$('classNum').append(new Option(i+'반',i));for(let i=1;i<=35;i++)$('studentNum').append(new Option(i+'번',i));
+School123.classes(School123.site);for(let i=1;i<=35;i++)$('studentNum').append(new Option(i+'번',i));
 async function beforeAuth(){
  if(aiBusy||inquiryBusy||profileBusy||saving){App.toast('진행 중인 전송을 마친 후 계정을 전환해주세요.');return false;}
  if(!dirty)return true;
@@ -3653,13 +3774,15 @@ window.addEventListener('course-cohort-changed',()=>{if(user){$('profileLabel').
 function updateProfileForm(){
  renderPendingChange();
  $('profileClose').hidden=!profile.name;CourseFeedback.gate($('profileClose'),profileBusy,'프로필 요청을 처리하고 있습니다. 처리가 끝난 뒤 다시 이용해 주세요.');
- CourseFeedback.gate($('profileSubmit'),profileBusy||!profileReady||Boolean(pendingChange),profileBusy?'프로필 요청을 처리하고 있습니다. 잠시만 기다려 주세요.':!profileReady?'프로필 정보를 불러오는 중입니다. 잠시만 기다려 주세요.':'이미 프로필 수정 승인을 기다리고 있습니다. 기존 요청을 취소해야 다시 신청할 수 있습니다.');
+ CourseFeedback.gate($('profileSubmit'),profileBusy||!profileReady||Boolean(pendingChange),profileBusy?'프로필 요청을 처리하고 있습니다. 잠시만 기다려 주세요.':!profileReady?'프로필 정보를 불러오는 중입니다. 잠시만 기다려 주세요.':'이미 프로필 수정 승인을 기다리고 있습니다. 기존 요청을 취소해야 다시 신청할 수 있습니다. 관리자가 직접 확인하므로 승인까지 시간이 걸릴 수 있습니다.');
  $('profileSubmit').textContent=profileBusy?'처리 중…':profile.name?'수정 승인 요청':'프로필 저장';
- SystemGuides.write($('profileInstruction'),profile.name?'변경할 이름, 반, 번호를 설정해주세요. 관리자 승인 후 프로필이 바뀝니다.':Course119.grade(profile,Date.parse(user?.metadata?.creationTime)||Date.now(),1)+'학년의 이름, 반, 번호를 설정해주세요. 처음 등록한 이후의 수정은 관리자 승인이 필요합니다.');
+ SystemGuides.write($('profileInstruction'),profile.name?'변경할 이름, 반, 번호를 설정해주세요. 관리자 승인 후 프로필이 바뀝니다. 관리자가 직접 확인하므로 승인까지 시간이 걸릴 수 있습니다.':Course119.grade(profile,Date.parse(user?.metadata?.creationTime)||Date.now(),1)+'학년의 이름, 반, 번호를 설정해주세요. 첫 등록 이후의 수정은 관리자가 직접 확인하므로 승인까지 시간이 걸릴 수 있습니다.');
 }
 function applyProfileSnapshot(value,owner=uid){
  if(owner!==uid)return;
- const previousApproval=profile.approvedRequestId;profile=value||{};profileReady=true;App.cache.write('gimpo_v2_profile_'+owner,profile);
+ const previousApproval=profile.approvedRequestId;profile=value||{};profileReady=true;
+  School123.classes(Course119.grade(profile,Date.parse(user?.metadata?.creationTime)||Date.now(),School123.site),profile.classNum);
+  window.dispatchEvent(new CustomEvent('profile123',{detail:{uid:owner,profile}}));App.cache.write('gimpo_v2_profile_'+owner,profile);
  $('profileLabel').textContent=currentName();updateProfileForm();
  const approval=profile.approvedRequestId,noticeKey='gimpo_v2_profile_notice_'+owner;
  if(typeof approval==='string'&&approval&&approval!==previousApproval&&App.cache.read(noticeKey)!==approval){
@@ -3667,7 +3790,7 @@ function applyProfileSnapshot(value,owner=uid){
   App.toast('프로필이 '+profileFullName(profile)+'으로 바뀌었습니다.');
  }
 }
-$('profileBtn').onclick=()=>{$('studentName').value=profile.name||'';$('classNum').value=profile.classNum||'1';$('studentNum').value=profile.studentNum||'1';updateProfileForm();$('profileDialog').showModal();};
+$('profileBtn').onclick=()=>{$('studentName').value=profile.name||'';School123.classes(Course119.grade(profile,Date.parse(user?.metadata?.creationTime)||Date.now(),School123.site),profile.classNum||1);$('studentNum').value=profile.studentNum||'1';updateProfileForm();$('profileDialog').showModal();};
 for(const field of [$('studentName'),$('classNum'),$('studentNum')])field.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)e.preventDefault();});
 $('profileForm').onsubmit=async e=>{
  e.preventDefault();if(profileBusy||pendingChange)return App.toast($('profileSubmit').dataset.blockedReason);
@@ -3687,7 +3810,7 @@ $('profileForm').onsubmit=async e=>{
   }else{
    const submittedRequest=await App.support.requestProfileChange(requestUser,data);if(ver===epoch&&owner===uid)pendingChange=submittedRequest.requestId;
    if(ver!==epoch||owner!==uid)return;
-   $('profileDialog').close();App.toast('프로필 수정 승인을 요청했습니다. 관리자 승인 후 반영됩니다.');
+   $('profileDialog').close();App.toast('프로필 수정 승인을 요청했습니다. 관리자 승인 후 반영됩니다. 관리자가 직접 확인하므로 승인까지 시간이 걸릴 수 있습니다.');
    Promise.resolve().then(()=>App.support.wake(requestUser)).catch(()=>{});
   }
  }catch(error){if(ver===epoch&&owner===uid)App.toast(App.error(error),false,true);}
@@ -3956,11 +4079,11 @@ function apply(){scheduled=false;if(applying)return;applying=true;
  finally{applying=false;}const title=document.querySelector('.header-title');if(title)document.title=title.textContent.trim();if(preview)report();
 }
 function schedule(){if(scheduled)return;scheduled=true;requestAnimationFrame(apply);}
-function setData(input){
- const data=M.course(input),nextKey=M.canonical(data.catalogue);
+function setData(input,plan){
+ const data=M.course(input),nextKey=M.canonical(plan||data.catalogue);
  for(const [id,node]of originals){restore(node);if(documentData.objects[id]?.parent||documentData.objects[id]?.placements){const pos=positions.get(node);if(pos?.parent?.isConnected&&!node.contains(pos.parent))pos.parent.insertBefore(node,pos.next?.parentNode===pos.parent?pos.next:null);}}
  documentData=data;SystemGuides.use(data.messages);
- if(nextKey!==catalogueKey){catalogueKey=nextKey;CoursePresentation.applyCatalogue(M.catalogue(baseCatalogue,data.catalogue));}
+ if(nextKey!==catalogueKey){catalogueKey=nextKey;CoursePresentation.applyCatalogue(plan?planData123(plan,baseCatalogue):M.catalogue(baseCatalogue,data.catalogue));}
  schedule();
 }
 const observer=new MutationObserver(records=>{if(records.some(record=>![...record.addedNodes,...record.removedNodes].every(node=>node.nodeType===1&&node.dataset?.studioExtra)))schedule();});
@@ -3999,8 +4122,10 @@ if(preview){
  let last;
  CourseScreenSettings.watch(raw=>{
   const record=M.courseRecord(raw,'grade1');
-  if(record.dataJSON===last)return;
-  setData(JSON.parse(record.dataJSON));last=record.dataJSON;
+  School123.configure(raw);
+  const fingerprint=record.dataJSON+'|'+(raw?.curriculumJSON||'')+schoolYear123();
+  if(fingerprint===last)return;
+  setData(JSON.parse(record.dataJSON),raw?.curriculumJSON?getPlan123(raw,School123.site):null);last=fingerprint;
  });
 }
 })();
@@ -4022,14 +4147,59 @@ function render(notice,{width=innerWidth,onClose=()=>{},onHide=()=>{},editor=fal
 }
 window.SchoolNotices={render,paint,richText};
 if(!window.App||App.studioPreview||!document.getElementById('courseList')||!App.db)return;
-let queue=[],active=null,version='',loaded=false;const seen=new Set();
-const dialog=element('dialog','school-notice-dialog');dialog.setAttribute('aria-label','학교 공지');document.body.append(dialog);
-function receipt(id){return App.cache.read('gimpo_notice_'+id);}
-function dismiss(permanent=false){if(!active)return;const current=active;App.cache.write('gimpo_notice_'+current.id,{seenAt:Date.now(),version,hiddenVersion:permanent?version:null});seen.add(version+':'+current.id);active=null;dialog.close();next();}
-function next(){if(active||!loaded||document.querySelector('dialog[open]'))return;while(queue.length){const notice=queue.shift();if(seen.has(version+':'+notice.id)||!M.eligible(notice,receipt(notice.id),version,Date.now()))continue;active=notice;dialog.replaceChildren(render(notice,{onClose:()=>dismiss(false),onHide:()=>dismiss(true)}));dialog.showModal();break;}}
+
+let personal=[],common=[],active=null,loaded=false,version='',commonVersion='',roomVersion='',scope='',generation=0;
+const seen=new Set(),dialog=element('dialog','school-notice-dialog');dialog.setAttribute('aria-label','학교 공지');document.body.append(dialog);
+function storageId(id){return 'gimpo_notice_'+(active?.classOnly?scope+'_':'')+id;}
+function dismiss(permanent=false){
+ if(!active)return;
+ App.cache.write(storageId(active.id),{seenAt:Date.now(),version,hiddenVersion:permanent?version:null});
+ seen.add(version+':'+active.id);active=null;dialog.close();next();
+}
+function next(){
+ if(active||!loaded||document.querySelector('dialog[open]'))return;
+ while(common.length||personal.length){
+  const local=!common.length,n=(local?personal:common).shift();
+  version=local?roomVersion:commonVersion;
+  if(seen.has(version+':'+n.id)||!M.eligible(n,App.cache.read('gimpo_notice_'+(local?scope+'_':'')+n.id),version,Date.now()))continue;
+  active={...n,classOnly:local};
+  dialog.replaceChildren(render(n,{onClose:()=>dismiss(false),onHide:()=>dismiss(true)}));dialog.showModal();break;
+ }
+}
 dialog.addEventListener('cancel',event=>{event.preventDefault();dismiss(false);});
 document.addEventListener('close',()=>requestAnimationFrame(next),true);
-App.db.ref('v2/siteContent/notices').on('value',snapshot=>{try{const value=snapshot.val();queue=M.notices(value?.dataJSON?JSON.parse(value.dataJSON):[]).filter(n=>n.audience==='all'||n.audience==='grade1');version=String(value?.revision||0);loaded=true;if(active){active=null;dialog.close();}next();}catch{App.toast('공지를 불러오지 못했습니다. 잠시 후 다시 확인해 주세요.');}},()=>{});
+App.db.ref('v2/siteContent/notices').on('value',snapshot=>{
+ try{
+  const value=snapshot.val();common=M.notices(value?.dataJSON?JSON.parse(value.dataJSON):[]).filter(n=>n.audience==='all'||n.audience==='grade'+School123.site);
+  commonVersion=String(value?.revision||0);loaded=true;
+  if(active){if(active.classOnly)personal.unshift(active);active=null;dialog.close();}next();
+ }catch{App.toast('공지를 불러오지 못했습니다. 잠시 후 다시 확인해 주세요.');}
+},()=>{loaded=true;next();});
+let last='',retry=0;
+function resetClass(){
+ generation++;clearTimeout(retry);personal=[];roomVersion='';scope='';
+ if(active?.classOnly){active=null;dialog.close();}
+}
+async function refreshClass(){
+ const current=App.auth.currentUser,turn=++generation;
+ if(!current||!last.startsWith(current.uid+':'))return;
+ try{
+  const data=await School123.call('studio123MyNews',{},current);
+  if(generation!==turn||!data)return;
+  const nextScope=current.uid+'_'+data.year+'_'+data.room,rv=nextScope+'_'+(data.record?.revision||0);
+  if(roomVersion===rv)return;
+  if(active?.classOnly){active=null;dialog.close();}
+  scope=nextScope;roomVersion=rv;
+  personal=M.notices(JSON.parse(data.record?.dataJSON||'[]'));next();
+ }catch{if(turn===generation){clearTimeout(retry);retry=setTimeout(refreshClass,45000);}}
+}
+window.addEventListener('profile123',event=>{
+ const {uid,profile:p}=event.detail,tag=p?.name?[uid,p.grade,p.classNum,p.approvedRequestId].join(':'):'';
+ if(tag===last)return;last=tag;resetClass();if(last)refreshClass();
+});
+App.auth.onAuthStateChanged(user=>{if(!user||!last.startsWith(user.uid+':')){last='';resetClass();}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&last)refreshClass();});
+
 })();
 
 /* Register verified account metadata for the existing administrator directory. */
