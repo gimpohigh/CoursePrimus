@@ -937,12 +937,12 @@ const CourseScreenSettings = (() => {
   const listeners=new Set(), waiters=new Set();
   let value=null, signature, valid=false, live=false, revision=0, started=false;
   let ref=null, receive=null, task=null, retry=0, timer=0, fallback=0, invalidSignature;
-  function notify(listener){listener(value);}
+  function notify(listener){try{listener(value);}catch(e){console.error('화면 적용 오류',e);}}
   function accept(raw, authoritative) {
     const stamp=JSON.stringify(raw);
     if(stamp!==signature){
       if(raw!==null){
-        if(!raw||typeof raw!=='object'||typeof raw.dataJSON!=='string'||(raw.grade2&&typeof raw.grade2.dataJSON!=='string'))throw Error('invalid-settings');
+        if(!raw||typeof raw!=='object'||(raw.dataJSON!=null&&typeof raw.dataJSON!=='string')||(raw.grade2&&typeof raw.grade2.dataJSON!=='string'))throw Error('invalid-settings');
         for(const site of ['grade1','grade2'])StudioModel.course(JSON.parse(StudioModel.courseRecord(raw,site).dataJSON));
       }
       value=raw;signature=stamp;valid=true;
@@ -1076,7 +1076,6 @@ const CourseScreenSettings = (() => {
 <style>.save-slot{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.save-slot.slot-moving{outline:2px solid var(--primary-dark,#2a52be);box-shadow:0 4px 16px #17285826;cursor:grabbing}.save-slot:focus-visible{outline:2px solid var(--primary-dark,#2a52be)}</style>
 <style>
  #pendingProfileChange{flex-wrap:wrap;gap:5px}#pendingProfileChange .review123{width:100%;font-size:12px;line-height:1.55}
- #inquiryMessages .chat-bubble.admin123{background:#2a52be!important;color:#fff!important}
  #inquiryMessages .chat-bubble.teacher123{background:#126789!important;color:#fff!important}
  #inquiryMessages .staff123{display:block;color:inherit;font-weight:750;font-size:12px;margin-bottom:5px}
  #inquiryMessages .teacher123 .staff123{color:#d7f6ff}
@@ -1209,7 +1208,7 @@ window.School123=(()=>{
             </div>
             <div class="easter-egg-wrap"><a href="../easteregg/" class="easter-egg">made by 10616 송율근</a></div>
         </section>
-        <section id="panel-4" class="panel tab-content chat" role="tabpanel" aria-label="관리자·담임 문의" hidden>
+        <section id="panel-4" class="panel tab-content chat" role="tabpanel" aria-label="개발자 문의" hidden>
             <div class="inquiry-viewport"><div id="inquiryMessages" class="chat-container" aria-live="polite"></div><button id="inquiryJump" class="inquiry-jump" type="button" hidden>아래로 이동</button></div>
             <div class="chat-bottom-wrapper">
                 <div id="attachments" class="preview-area"></div>
@@ -3654,14 +3653,14 @@ function appendMessage(target,m,{scroll=true,id}={}){
  const time=Number(m.timestamp)||Date.now(),date=new Date(time).toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
  if(target.lastElementChild?.dataset.date!==date){const separator=make('div','date-separator');separator.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>';separator.append(document.createTextNode(date));target.append(separator);}
  const row=make('div',m.role==='user'?'msg-row-user':'msg-row-ai'),bubble=make('div','chat-bubble '+(m.role==='user'?'chat-user':'chat-ai'),(target===$('aiMessages')&&m.role==='assistant'?String(m.text||'').replace(/과학중점/g,'과학 중점'):m.text||'')),stamp=make('div','msg-time',new Date(time).toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'}));row.dataset.date=date;if(id)row.dataset.messageId=id;
- if(target===$('inquiryMessages')&&['teacher','admin'].includes(m.role)){
-  bubble.classList.add(m.role==='teacher'?'teacher123':'admin123');
-  bubble.prepend(make('strong','staff123',m.role==='teacher'?m.senderName||'담임 선생님':'관리자'));
+ if(target===$('inquiryMessages')&&m.role==='teacher'){
+  bubble.classList.add('teacher123');
+  bubble.prepend(make('strong','staff123',m.senderName||'담임 선생님'));
  }bubble.style.whiteSpace='pre-wrap';if(m.role==='user')row.append(stamp,bubble);else row.append(bubble,stamp);target.append(row);const mediaGroup=make('div','media-grid119');if(m.images?.length)bubble.append(mediaGroup);for(const [index,image] of (Array.isArray(m.images)?m.images:[]).entries()){const holder=make('div','media-cell119');mediaGroup.append(holder);App.imageElement({...image,gallery:target===$('inquiryMessages')?{room:uid,id,index,entries:()=>galleryMessages121}:null,senderName:m.senderName||(m.role==='user'?'학생':'개발자'),timestamp:m.timestamp}).then(node=>{if(row.isConnected&&holder.isConnected){node.classList.add('chat-image-wrap');node.querySelector('img')?.classList.add('chat-image');node.querySelector('a')?.classList.add('img-download-btn');holder.append(node);if(scroll)target.scrollTop=target.scrollHeight;else inquiryScroll.refresh();}else App.releaseImages(node);});}if(scroll)target.scrollTop=target.scrollHeight;return row;
 }
 const inquiryScroll=ChatScroll.create({container:$('inquiryMessages'),button:$('inquiryJump')});
 let inquiryLoaded=false,inquiryKeys=new Set(),galleryMessages121=[];
-function renderInquiryWelcome(box,timestamp){box.replaceChildren();appendMessage(box,{role:'assistant',timestamp,text:'안녕하세요! 관리자와 담임 선생님이 함께 확인하는 문의방입니다.\n수강신청과 관련하여 궁금한 점이나 사이트 오류, 건의사항이 있다면 자유롭게 문의해 주세요.\n(확인하는 대로 최대한 빠르게 답변드리겠습니다!)'},{scroll:false,id:'welcome'});}
+function renderInquiryWelcome(box,timestamp){box.replaceChildren();appendMessage(box,{role:'assistant',timestamp,text:'안녕하세요! 개발자입니다.\n수강신청과 관련하여 궁금한 점이나 사이트 오류, 건의사항이 있다면 자유롭게 문의해 주세요.\n(확인하는 대로 최대한 빠르게 답변드리겠습니다!)'},{scroll:false,id:'welcome'});}
 function renderInquiries(snapshot){
  const entries=[];
  // Firebase forEach stops on a truthy return value. Never return the message DOM node.
@@ -3970,7 +3969,8 @@ function course(value){
  return out;
 }
 function courseRecord(record,site){
- const base=record||{revision:0,dataJSON:canonical(blankCourse())};
+ // A class list or curriculum may be saved before the screen has ever been edited.
+ const base=record?.dataJSON!=null?record:{...record,revision:0,dataJSON:canonical(blankCourse())};
  const value=site==='grade2'&&base.grade2?base.grade2:base;
  let dataJSON=value.dataJSON;
  if(site==='grade2'&&!base.grade2&&dataJSON){
@@ -4129,7 +4129,7 @@ if(preview){
  });
  window.addEventListener('keydown',event=>{if(!editing||event.target.matches('input,textarea,[contenteditable]'))return;if((event.ctrlKey||event.metaKey)&&['c','v','z'].includes(event.key.toLowerCase())){event.preventDefault();send('shortcut',{key:event.key.toLowerCase(),id:selected,shift:event.shiftKey});}else if(event.key==='Delete'&&selected){event.preventDefault();send('shortcut',{key:'delete',id:selected});}});
  window.addEventListener('message',event=>{if(event.source!==parent||event.origin!==location.origin||event.data?.channel!=='gimpo-studio')return;const data=event.data;
-  try{if(data.type==='configure'){editing=data.editing===true;setData(data.data);if(data.selected!==undefined)selected=data.selected;}
+  try{if(data.type==='configure'){editing=data.editing===true;setData(data.data,data.plan);if(data.selected!==undefined)selected=data.selected;}
    else if(data.type==='select'){selected=data.id;updateOutline();report();}
    else if(data.type==='tab'&&Number.isInteger(data.index)&&data.index>=0&&data.index<=4)CourseUI.selectTab(data.index);
    else if(data.type==='preview-state')CoursePresentation.previewState(data.value);
