@@ -1441,21 +1441,23 @@ function create({auth,endpoint,site,primaryURL='https://gimpo-monitoring-default
  const url=new URL(endpoint);if(url.protocol!=='https:'||!url.hostname.endsWith('.workers.dev')||url.username||url.password||url.search||url.hash)throw fault('invalid-endpoint');
  const liveURL=new URL('/live',url);liveURL.protocol='wss:';
  let socket=null,ready=false,generation=0,requestId=0,connecting=null,retryTimer=null,retries=0,user=auth.currentUser,disposed=false;
- const pending=new Map(),watchers=new Set(),presenceListeners=new Set();let counts=null;
+ const pending=new Map(),watchers=new Set(),presenceListeners=new Set(),reads126=new Map();let connected126=false;let counts=null;
  const device=()=>{let id;try{id=events.localStorage.getItem('gimpo_presence_device_v1');}catch{}if(!/^d_[a-f0-9]{32}$/.test(id||'')){id='d_'+crypto.randomUUID().replaceAll('-','');try{events.localStorage.setItem('gimpo_presence_device_v1',id);}catch{}}return id;};
  const devicePromise=events.navigator?.locks?events.navigator.locks.request('gimpo-presence-device',device):Promise.resolve(device());
  const deliverPresence=()=>{for(const options of presenceListeners){options.onConnection?.(ready);options.onCount?.(ready&&counts?counts[site]:null);if(ready&&counts){options.onReadSuccess?.();options.onWriteSuccess?.();}}};
  function info(){for(const entry of watchers)if(entry.ref.path==='.info/connected')entry.success(new Snapshot(ready,'connected'));deliverPresence();}
  function rejectPending(error){for(const task of pending.values()){clearTimeout(task.timer);task.reject(error);}pending.clear();}
  function sendRaw(message,ws=socket){return new Promise((resolve,reject)=>{if(!ws||ws.readyState!==1)return reject(fault('unavailable'));const id=String(++requestId);const timer=setTimeout(()=>{pending.delete(id);reject(fault('database/timeout','서버 응답 시간이 초과되었습니다.'));},18000);pending.set(id,{resolve,reject,timer});ws.send(JSON.stringify({...message,id}));});}
- function scheduleReconnect(){if(disposed||retryTimer||!auth.currentUser)return;retryTimer=setTimeout(()=>{retryTimer=null;connect().catch(()=>{});},Math.min(15000,500*2**Math.min(retries++,5))+Math.random()*400);}
+ function scheduleReconnect(){if(disposed||retryTimer||!auth.currentUser)return;retryTimer=setTimeout(()=>{retryTimer=null;connect().catch(()=>{});},Math.min(15000,500*2**Math.min(retries++,5))*(0.8+Math.random()*0.5)+Math.random()*400);}
  async function connect(){
   if(disposed)throw fault('closed');
   if(ready&&user?.uid===auth.currentUser?.uid)return;
   if(connecting)return connecting;
   const owner=auth.currentUser,epoch=generation;if(!owner)throw fault('unauthenticated','로그인이 필요합니다.');
   const task=(async()=>{
-   const [token,deviceId]=await Promise.all([owner.getIdToken(),devicePromise]);if(epoch!==generation||auth.currentUser?.uid!==owner.uid)throw fault('account-changed');
+   const [token,deviceId]=await Promise.all([owner.getIdToken(),devicePromise]);
+   // Spread initial socket upgrades independently of local rendering and Firebase sign-in.
+   if(!connected126)await new Promise(r=>setTimeout(r,Math.random()*1450));if(epoch!==generation||auth.currentUser?.uid!==owner.uid)throw fault('account-changed');
    const ws=new Socket(liveURL.href);socket=ws;
    await new Promise((resolve,reject)=>{
     const timer=setTimeout(()=>{reject(fault('unavailable'));ws.close();},12000);
@@ -1468,13 +1470,13 @@ function create({auth,endpoint,site,primaryURL='https://gimpo-monitoring-default
      else if(message.type==='presence'){counts=message.counts;deliverPresence();}
      else if(message.type==='change')refreshWhere(ref=>ref.store==='secondary'&&(ref.path===message.path||ref.path.startsWith(message.path+'/')));
      else if(message.type==='classNotice123')events.dispatchEvent(new Event('classNotice123'));
-     else if(message.type==='invalidate')refreshWhere(ref=>ref.store==='primary'&&!ref.path.startsWith('.info/'));
+     else if(message.type==='invalidate')refreshWhere(ref=>ref.store==='primary'&&!ref.path.startsWith('.info/')&&(!message.contact126||ref.path==='v2/inquiryContacts/'+message.uid));
     };
     ws.onclose=()=>{clearTimeout(timer);if(ws!==socket)return;socket=null;ready=false;counts=null;rejectPending(fault('unavailable'));info();scheduleReconnect();reject(fault('unavailable'));};
    });
    await sendRaw({type:'auth',token,site,device:deviceId},ws);
    if(epoch!==generation||auth.currentUser?.uid!==owner.uid){ws.close();throw fault('account-changed');}
-   ready=true;user=owner;retries=0;info();if(statisticsListeners.size)sendRaw({type:'statisticsGet',token}).then(r=>{for(const l of statisticsListeners)l.success(r.value);}).catch(e=>{for(const l of statisticsListeners)l.failure?.(e);});refreshWhere(ref=>!ref.path.startsWith('.info/'));
+   ready=true;user=owner;retries=0;info();const reconnect126=connected126;connected126=true;if(reconnect126&&statisticsListeners.size)sendRaw({type:'statisticsGet',token}).then(r=>{for(const l of statisticsListeners)l.success(r.value);}).catch(e=>{for(const l of statisticsListeners)l.failure?.(e);});if(reconnect126)refreshWhere(ref=>!ref.path.startsWith('.info/'));else for(const entry of watchers){if(!entry.busy&&entry.hash===undefined&&!entry.ref.path.startsWith('.info/'))refresh(entry);}
   })();connecting=task;
   try{await task;}catch(error){scheduleReconnect();throw error;}finally{if(connecting===task)connecting=null;}
  }
@@ -1490,7 +1492,27 @@ function create({auth,endpoint,site,primaryURL='https://gimpo-monitoring-default
   if(!response.ok)throw fault([401,403].includes(response.status)?'permission-denied':'unavailable','서버 요청을 처리하지 못했습니다.');
   return{value:await response.json(),revision:response.headers.get('etag'),committed:true};
  }
- async function read(ref){if(ref.path==='.info/connected')return{value:ready};if(ref.path==='.info/serverTimeOffset')return{value:0};return ref.store==='primary'?rest(ref):rpc({type:'get',path:ref.path});}
+ async function rawRead126(ref){if(ref.path==='.info/connected')return{value:ready};if(ref.path==='.info/serverTimeOffset')return{value:0};return ref.store==='primary'?rest(ref):rpc({type:'get',path:ref.path});}
+ function read(ref){
+  const uid=auth.currentUser?.uid;
+  if(!uid||ref.path.startsWith('.info/'))return rawRead126(ref);
+  const key=JSON.stringify([generation,uid,ref.store,ref.path,ref.query]);
+  if(reads126.has(key))return reads126.get(key);
+  const result=rawRead126(ref).finally(()=>{if(reads126.get(key)===result)reads126.delete(key);});
+  reads126.set(key,result);return result;
+ }
+ let entryFlight126=null;
+ async function entry126(){
+  const owner=auth.currentUser?.uid,version=generation;
+  if(!owner)throw fault('unauthenticated');
+  if(entryFlight126?.uid===owner&&entryFlight126.version===version){await entryFlight126.promise.catch(()=>{});if(version!==generation||auth.currentUser?.uid!==owner)throw fault('account-changed');}
+  const request={uid:owner,version};entryFlight126=request;
+  request.promise=rpc({type:'entry126'}).then(r=>{
+    if(version!==generation||auth.currentUser?.uid!==owner)throw fault('account-changed');
+    return r.value;
+  }).finally(()=>{if(entryFlight126===request)entryFlight126=null;});
+  return request.promise;
+ }
  async function refresh(entry){
   if(entry.busy){entry.again=true;return;}if(!watchers.has(entry))return;entry.busy=true;const epoch=generation;
   try{const result=await read(entry.ref);if(!watchers.has(entry)||epoch!==generation)return;const snapshot=new Snapshot(result.value,entry.ref.key,entry.ref.query),hash=JSON.stringify(snapshot.value);if(hash===entry.hash)return;
@@ -1501,10 +1523,15 @@ function create({auth,endpoint,site,primaryURL='https://gimpo-monitoring-default
    else if(entry.event==='child_removed'){for(const key of Object.keys(before))if(!Object.hasOwn(after,key))entry.success(new Snapshot(before[key],key));}
   }catch(error){if(watchers.has(entry)&&epoch===generation)entry.failure?.(error);}finally{entry.busy=false;if(entry.again){entry.again=false;queueMicrotask(()=>refresh(entry));}}
  }
- function refreshWhere(predicate){for(const entry of watchers)if(predicate(entry.ref))refresh(entry);}
+ function refreshWhere(predicate){reads126.clear();for(const entry of watchers)if(predicate(entry.ref))refresh(entry);}
  async function notify(uid=auth.currentUser?.uid,global=false){refreshWhere(ref=>ref.store==='primary'&&!ref.path.startsWith('.info/'));try{await rpc({type:'invalidate',uid,global});}catch{}}
  async function write(ref,method,value,expected){
   const result=ref.store==='primary'?await rest(ref,method==='put'?'PUT':'PATCH',value,expected):await rpc({type:method,path:ref.path,value,expected});
+  if(result.committed&&ref.store==='primary'&&ref.path==='v2/inquiryContacts/'+auth.currentUser?.uid){
+    refreshWhere(other=>other.store==='primary'&&other.path===ref.path);
+    rpc({type:'invalidate',uid:auth.currentUser.uid,contact126:true}).catch(()=>{});
+    return result;
+  }
   if(result.committed){refreshWhere(other=>other.store===ref.store&&(other.path===ref.path||other.path.startsWith(ref.path+'/')||ref.path.startsWith(other.path+'/')));if(ref.store==='primary')notify(ref.path.split('/')[2]);}
   return result;
  }
@@ -1522,7 +1549,7 @@ function create({auth,endpoint,site,primaryURL='https://gimpo-monitoring-default
   async update(value){await write(this,'patch',value);}
   async remove(){await this.set(null);}
   push(value){const ref=this.child(pushKey());if(value!==undefined){const saved=ref.set(value);ref.then=(a,b)=>saved.then(()=>new Ref(ref.store,ref.path)).then(a,b);}return ref;}
-  async transaction(fn,callback){try{for(let attempt=0;attempt<8;attempt++){const before=await read(this);if(this.store==='primary'&&typeof before.revision!=='string')throw fault('unavailable','서버의 저장 버전을 확인하지 못해 덮어쓰기를 중단했습니다.');const next=fn(copy(before.value));if(next===undefined){const result={committed:false,snapshot:new Snapshot(before.value,this.key)};callback?.(null,false,result.snapshot);return result;}const saved=await write(this,'put',next,before.revision);if(saved.committed){const result={committed:true,snapshot:new Snapshot(saved.value,this.key)};callback?.(null,true,result.snapshot);return result;}}throw fault('conflict','다른 기기의 변경과 충돌했습니다.');}catch(error){callback?.(error,false,null);throw error;}}
+  async transaction(fn,callback){try{for(let attempt=0;attempt<8;attempt++){const before=await rawRead126(this);if(this.store==='primary'&&typeof before.revision!=='string')throw fault('unavailable','서버의 저장 버전을 확인하지 못해 덮어쓰기를 중단했습니다.');const next=fn(copy(before.value));if(next===undefined){const result={committed:false,snapshot:new Snapshot(before.value,this.key)};callback?.(null,false,result.snapshot);return result;}const saved=await write(this,'put',next,before.revision);if(saved.committed){const result={committed:true,snapshot:new Snapshot(saved.value,this.key)};callback?.(null,true,result.snapshot);return result;}}throw fault('conflict','다른 기기의 변경과 충돌했습니다.');}catch(error){callback?.(error,false,null);throw error;}}
  }
  const statisticsListeners=new Set();
  const primary={ref:path=>new Ref('primary',path),goOffline(){},goOnline(){connect().catch(()=>{});}},secondary={ref:path=>new Ref('secondary',path)};
@@ -1530,13 +1557,13 @@ function create({auth,endpoint,site,primaryURL='https://gimpo-monitoring-default
  primary.coursePresence=secondary.coursePresence=presence;
  const stopAuth=auth.onIdTokenChanged(next=>{
   if(next?.uid===user?.uid&&ready){next.getIdToken().then(async token=>sendRaw({type:'auth',token,site,device:await devicePromise})).catch(()=>socket?.close());return;}
-  user=next;generation++;connecting=null;ready=false;counts=null;const old=socket;socket=null;old?.close();rejectPending(fault('account-changed'));for(const entry of watchers){entry.hash=undefined;entry.last=null;}info();if(next)connect().catch(()=>{});
+  user=next;generation++;reads126.clear();connected126=false;connecting=null;ready=false;counts=null;const old=socket;socket=null;old?.close();rejectPending(fault('account-changed'));for(const entry of watchers){entry.hash=undefined;entry.last=null;}info();if(next)connect().catch(()=>{});
  });
  const heartbeat=setInterval(()=>{if(socket?.readyState===1)socket.send('ping');},20000);
  // Reconcile changes made outside these pages (for example, approval from an email).
  const reconcile=setInterval(()=>{if(events.document?.visibilityState!=='hidden')refreshWhere(ref=>ref.store==='primary'&&!ref.path.startsWith('.info/'));},60000);
  const wake=()=>{connect().then(()=>refreshWhere(ref=>!ref.path.startsWith('.info/'))).catch(()=>{});};events.addEventListener('online',wake);events.addEventListener('focus',wake);
- return{primary,secondary,notify,connect,presence,syncBaseline:()=>rpc({type:'syncBaseline'}),publishSelection:()=>rpc({type:'statisticsPublish'}),watchStatistics(success,failure){const listener={success,failure};statisticsListeners.add(listener);rpc({type:'statisticsGet'}).then(r=>{if(statisticsListeners.has(listener))success(r.value);}).catch(error=>{if(statisticsListeners.has(listener))failure?.(error);});return()=>statisticsListeners.delete(listener);},close(){disposed=true;generation++;stopAuth();clearInterval(heartbeat);clearInterval(reconcile);clearTimeout(retryTimer);events.removeEventListener('online',wake);events.removeEventListener('focus',wake);const old=socket;socket=null;old?.close();watchers.clear();presenceListeners.clear();statisticsListeners.clear();rejectPending(fault('closed'));}};
+ return{primary,secondary,notify,connect,presence,entry126,syncBaseline:()=>rpc({type:'syncBaseline'}),publishSelection:()=>rpc({type:'statisticsPublish'}),watchStatistics(success,failure){const listener={success,failure};statisticsListeners.add(listener);rpc({type:'statisticsGet'}).then(r=>{if(statisticsListeners.has(listener))success(r.value);}).catch(error=>{if(statisticsListeners.has(listener))failure?.(error);});return()=>statisticsListeners.delete(listener);},close(){disposed=true;generation++;stopAuth();clearInterval(heartbeat);clearInterval(reconcile);clearTimeout(retryTimer);events.removeEventListener('online',wake);events.removeEventListener('focus',wake);const old=socket;socket=null;old?.close();watchers.clear();presenceListeners.clear();statisticsListeners.clear();rejectPending(fault('closed'));}};
 }
 let lastTime=0,lastRandom=[];
 function pushKey(){const chars='-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz';let time=Date.now(),same=time===lastTime;lastTime=time;const out=Array(8);for(let i=7;i>=0;i--){out[i]=chars[time%64];time=Math.floor(time/64);}if(!same)lastRandom=Array.from(crypto.getRandomValues(new Uint8Array(12)),v=>v%64);else{let i=11;for(;i>=0&&lastRandom[i]===63;i--)lastRandom[i]=0;if(i>=0)lastRandom[i]++;}return out.join('')+lastRandom.map(i=>chars[i]).join('');}
@@ -3873,7 +3900,11 @@ async function connect(next,{retry=false}={}){
    else if(!dirty){state=loadSelection123(remote||{});revision=remote?.revision||0;localSave();render();SystemGuides.write($('saveStatus'),'서버 데이터 불러옴');}
    readyForSave=true;queueTrackOffer();
    listen(App.db.ref('v2/selections/'+owner),'value',snapshot=>{if(saving)return;const v=snapshot.val();if(!v||v.revision===revision)return;if(dirty){conflict=true;SystemGuides.write($('saveStatus'),'다른 기기 변경과 충돌 · 여기를 눌러 해결');}else{state=loadSelection123(v);revision=v.revision;localSave();render();}},'selections');
-   if(dirty&&!conflict)flush();else if(!dirty)App.cloud?.publishSelection?.().catch(error=>reportConnectionIssue('statistics',error));
+   if(dirty&&!conflict)flush();else if(!dirty&&remote){
+     const idleRevision=revision;
+     const job=setTimeout(()=>{if(active()&&!dirty&&revision===idleRevision)App.cloud?.publishSelection?.().catch(error=>{if(active())reportConnectionIssue('statistics',error);});},8000+Math.random()*55000);
+     unsub.push(()=>clearTimeout(job));
+    }
   }),
   load('profiles',App.db.ref('v2/profiles/'+owner),snap=>{applyProfileSnapshot(snap.val(),owner);listen(App.db.ref('v2/profiles/'+owner),'value',value=>applyProfileSnapshot(value.val(),owner),'profiles');if(App.isMember(next)&&!profile.name&&!retry){$('studentName').value='';updateProfileForm();$('profileDialog').showModal();}}),
   load('history',App.db.ref('v2/aiHistory/'+owner).orderByKey().limitToLast(100),snap=>{history=mergeAIHistory(snap.val());renderHistory();})
@@ -4167,7 +4198,7 @@ function render(notice,{width=innerWidth,onClose=()=>{},onHide=()=>{},editor=fal
 window.SchoolNotices={render,paint,richText};
 if(!window.App||App.studioPreview||!document.getElementById('courseList')||!App.db)return;
 
-let personal=[],common=[],active=null,loaded=false,version='',commonVersion='',roomVersion='',scope='',generation=0;
+let personal=[],common=[],active=null,loaded=false,version='',commonVersion='',roomVersion='',scope='',generation=0,failed126=0;
 const seen=new Set(),dialog=element('dialog','school-notice-dialog');dialog.setAttribute('aria-label','학교 공지');document.body.append(dialog);
 function storageId(id){return 'gimpo_notice_'+(active?.classOnly?scope+'_':'')+id;}
 function dismiss(permanent=false){
@@ -4196,15 +4227,27 @@ App.db.ref('v2/siteContent/notices').on('value',snapshot=>{
 },()=>{loaded=true;next();});
 let last='',retry=0;
 function resetClass(){
- generation++;clearTimeout(retry);personal=[];roomVersion='';scope='';
+ generation++;failed126=0;clearTimeout(retry);personal=[];roomVersion='';scope='';
  if(active?.classOnly){active=null;dialog.close();}
 }
 async function refreshClass(){
  const current=App.auth.currentUser,turn=++generation;
  if(!current||!last.startsWith(current.uid+':'))return;
  try{
-  const data=await School123.call('studio123MyNews',{},current);
+  let data;
+  if(App.cloud?.entry126){
+   try{data=await App.cloud.entry126();}
+   catch(error){
+    if((error.code==='entry-retry'||error.code==='database/timeout')&&++failed126<3){
+     if(turn===generation){clearTimeout(retry);retry=setTimeout(refreshClass,2500+Math.random()*9000);}
+     return;
+    }
+    if(generation!==turn||App.auth.currentUser?.uid!==current.uid)return;
+    data=await School123.call('studio123MyNews',{},current);
+   }
+  }else data=await School123.call('studio123MyNews',{},current);
   if(generation!==turn||!data)return;
+  failed126=0;clearTimeout(retry);
   const nextScope=current.uid+'_'+data.year+'_'+data.room,rv=nextScope+'_'+(data.record?.revision||0);
   if(roomVersion===rv)return;
   if(active?.classOnly){active=null;dialog.close();}
@@ -4228,7 +4271,10 @@ const endpoint='https://script.google.com/macros/s/AKfycbzHSzopZm8oQcPGqSmteuCJK
 // Preserve the registration portal even when another grade is open on this device.
 function rememberEntry120(user,cohort){
  if(!user||App.auth.currentUser?.uid!==user.uid||![1,2,3].includes(Number(cohort?.entryGrade))||!Number.isInteger(Number(cohort?.entryYear)))return;
- const value={entryGrade:Number(cohort.entryGrade),entryYear:Number(cohort.entryYear)};App.cache.write('gimpo_v2_cohort_'+user.uid,value);
+ const value={entryGrade:Number(cohort.entryGrade),entryYear:Number(cohort.entryYear)};
+ const existing=App.cache.read('gimpo_v2_cohort_'+user.uid);
+ if(existing?.entryGrade===value.entryGrade&&existing?.entryYear===value.entryYear)return;
+ App.cache.write('gimpo_v2_cohort_'+user.uid,value);
  window.dispatchEvent(new Event('course-cohort-changed'));
 }
 App.captureRegistration120=async credential=>{
@@ -4241,9 +4287,39 @@ App.captureRegistration120=async credential=>{
  };send().catch(()=>setTimeout(()=>send().catch(()=>{}),2500));return credential;
 };
 
-App.auth.onAuthStateChanged(user=>{const version=++epoch;stopProfile?.();stopProfile=null;if(!user)return;let sent=false,attempts=0;
- async function sync(){if(sent||version!==epoch||attempts>=2)return;sent=true;attempts++;try{const idToken=await user.getIdToken();if(version!==epoch)return;const response=await fetch(endpoint,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action:'syncStudentIdentity',idToken,siteGrade:App.cache.read('gimpo_v2_registration_'+user.uid)?.entryGrade||1,registration:Boolean(App.cache.read('gimpo_v2_registration_'+user.uid))}),signal:AbortSignal.timeout(30000)});const answer=await response.json();if(!response.ok||answer.ok!==true)throw Error('retry');if(version===epoch)rememberEntry120(user,answer.result?.cohort);}catch{sent=false;if(version===epoch&&attempts<2)setTimeout(sync,5000);}}
- const ref=App.db.ref('v2/profiles/'+user.uid);let hasProfile=false;const fn=ref.on('value',snap=>{if(snap.val()?.name&&!hasProfile){hasProfile=true;sent=false;sync();}},()=>{});stopProfile=()=>ref.off('value',fn);if(!user.isAnonymous)sync();
+App.auth.onAuthStateChanged(user=>{
+ const version=++epoch;stopProfile?.();stopProfile=null;
+ if(!user)return;
+ let timer=null,active=false,attempts=0,complete=false;
+ const ref=App.db.ref('v2/profiles/'+user.uid),key='gimpo_v2_registration_'+user.uid;
+ const same=()=>version===epoch&&App.auth.currentUser?.uid===user.uid;
+ async function sync(){
+  if(!same()||active||complete||attempts>=2)return;
+  const registration=App.cache.read(key);
+  if(registration&&Date.now()-Date.parse(user.metadata?.creationTime)<600000)return; // captureRegistration120 owns new registrations.
+  active=true;attempts++;
+  try{
+   const idToken=await user.getIdToken();if(!same())return;
+   const res=await fetch(endpoint,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action:'syncStudentIdentity',idToken,siteGrade:registration?.entryGrade||1,registration:!!registration}),signal:AbortSignal.timeout(30000)});
+   const reply=await res.json();if(!res.ok||!reply.ok)throw Error('retry');
+   if(same()){complete=true;rememberEntry120(user,reply.result?.cohort);}
+  }catch{if(same()&&attempts<2)timer=setTimeout(sync,6000+Math.random()*10000);}
+  finally{active=false;}
+ }
+ const schedule=p=>{
+  if(!same())return;
+  clearTimeout(timer);
+  if(p?.entryYear&&p?.entryGrade&&Number(p.grade)===Course119.grade(p)){
+   rememberEntry120(user,p);return;
+  }
+  // Let accounts with complete metadata use the existing scheduled directory refresh.
+  if((p?.name||!user.isAnonymous)&&!complete){
+   const recent=Date.now()-Date.parse(user.metadata?.creationTime)<600000;
+   timer=setTimeout(sync,1500+Math.random()*(recent?5000:220000));
+  }
+ };
+ const fn=ref.on('value',snap=>schedule(snap.val()),()=>schedule(null));
+ stopProfile=()=>{clearTimeout(timer);ref.off('value',fn);};
 });
 })();
 </script>
