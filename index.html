@@ -1108,7 +1108,65 @@ window.School123=(()=>{
  return {site,classes,call,profile,onProfile,configure(record){limits=record?.classLimits||{g1:12,g2:12};classes(profileGrade||site);}};
 })();
 
-</script></head>
+</script><style>
+/* 수강연습과 과목 안내 */
+#app .practice-tools {display:grid;grid-template-columns:minmax(265px, .77fr) minmax(390px,1.5fr);gap:18px;margin-bottom:10px}
+#app .practice-review,#app #recommendForm,.practice-options,.practice-options label {display:flex;align-items:center;gap:12px;min-width:0}
+#app #recommendForm{border-left:1px solid var(--border-color);padding-left:20px}
+#app .practice-tools .submit-btn {flex:none;height:auto;min-height:42px;font-size:14px;padding:10px 15px;white-space:nowrap}
+#app #recommendBtn {background:#2a52be;color:white}
+#app .practice-prompt{display:grid;min-width:0;gap:7px;flex:1}
+#app #career{width:100%;min-height:42px;padding:9px 11px;background:var(--bg-gray,var(--box-bg));color:var(--text-black)}
+#app .practice-options{font-size:13px;flex-wrap:wrap;gap:6px 14px;color:var(--text-black)}
+#app .practice-options label{cursor:pointer;gap:7px;line-height:1.4}
+#app .practice-options .custom-checkbox{flex:none;width:18px;height:18px}
+#app #resetRecommendPins{background:transparent;border:0;font-weight:700;color:var(--dark-blue);padding:0;cursor:pointer}
+#app #promptNote {font-size:11px;line-height:1.45;color:var(--text-dark-gray);word-break:keep-all}
+#app #recommendResult:empty{display:none}
+#app #recommendResult:not(:empty){display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 12px;border-radius:10px;background:var(--light-blue);color:var(--dark-blue);word-break:keep-all}
+#recommendResult button{font:inherit;color:inherit;border:0;text-decoration:underline;background:none;cursor:pointer;font-weight:bold}
+#app .practice-tools button,#app .book-action{transition:background-color .16s ease,transform .16s ease,filter .16s ease}
+#app .practice-tools button:hover,#app .book-action:not(:disabled):hover{filter:brightness(1.09)}
+#app .book-action:active{transform:scale(.96)}
+#app .practice-tools :focus-visible,#app .book-action:focus-visible{outline:3px solid #71a0f6;outline-offset:2px}
+#app #recommendList .accordion-inner{grid-template-columns:repeat(auto-fill,minmax(min(100%,268px),1fr));padding:0}
+#app #recommendList .course-card{cursor:default;display:flex;justify-content:flex-start;gap:clamp(7px,1vw,12px);padding:14px 16px;min-height:86px;min-width:0}
+#app #recommendList .course-main{flex:0 1 auto;gap:6px;overflow-wrap:anywhere}
+#app #recommendList .course-tags {gap:4px}
+#app #recommendList .course-right-info{width:42px;max-width:none;gap:5px}
+#app #recommendList .book-action{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;flex:0 0 38px;padding:0;border:0;border-radius:9px;background:#2a52be;color:white;cursor:pointer;text-decoration:none}
+#app .book-action svg{width:23px;height:23px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#app #recommendList .book-action:disabled{cursor:default;background:var(--border-color);color:var(--text-dark-gray)}
+#app .book-unavailable{font-size:11px;line-height:1.4;color:var(--text-dark-gray);font-weight:normal}
+#app #bookChoice{padding:20px;width:min(335px,92vw);border:1px solid var(--border-color);background:var(--box-bg);color:var(--text-black);border-radius:14px}
+#bookChoice::backdrop{background:rgba(0,0,0,.42)}
+#bookChoice>*{display:block;width:100%;margin-top:10px;text-align:center}
+#bookChoice a{text-decoration:none;background:#2a52be;color:white}
+#app #courseList .course-card:has(.pin-box){padding-top:20px}
+#app #courseList .course-card .pin-box{right:5px;top:4px;width:21px;height:21px}
+@media(max-width:830px){
+ #app .practice-tools{grid-template-columns:minmax(0,1fr);gap:12px;padding:14px}
+ #app #recommendForm{border:0;border-top:1px solid var(--border-color);padding:12px 0 0}
+ #app .practice-tools .submit-btn{min-width:120px}
+}
+@media(max-width:520px){
+ #app .practice-tools{padding:12px}
+ #app .practice-tools .submit-btn{font-size:13px;padding:9px;min-width:102px}
+ #app .practice-review,#app #recommendForm{gap:10px}
+ #app #recommendForm{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;row-gap:9px}
+ #app .practice-prompt{display:contents}
+ #app .practice-options,#app #promptNote{grid-column:1/-1}
+ #app .practice-review .submit-desc{font-size:11px;flex:1;min-width:0}
+ #app #career{font-size:13px}
+ #app #recommendList .course-card{padding:12px;gap:8px}
+}
+@media(max-width:360px){#app #recommendList .tag{padding-inline:4px;font-size:9px}#app .practice-tools .submit-btn{min-width:94px;padding-inline:6px}}
+
+#app #recommendList .course-name{white-space:normal;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
+#app #recommendList .course-card .course-main{max-width:calc(100% - 100px)}
+
+</style>
+</head>
 <body>
 <div id="app">
     <header class="header">
@@ -1177,10 +1235,24 @@ window.School123=(()=>{
             </div>
             <label class="science-track-wrap"><input type="checkbox" class="track custom-checkbox">과학 중점 과정을 신청하시나요?</label>
             <div id="courseList"></div>
-            <div class="submit-section">
-                <button id="validateBtn" class="submit-btn" type="button">모의 제출</button>
-                <div class="submit-desc">선택한 과목들을 바탕으로 알맞게<br>작성하였는지 확인하겠습니까?</div>
+            <div class="submit-section practice-tools">
+                <div class="practice-review">
+                    <button id="validateBtn" class="submit-btn" type="button">모의 제출</button>
+                    <div class="submit-desc">선택한 과목들을 바탕으로 알맞게<br>작성하였는지 확인하겠습니까?</div>
+                </div>
+                <form id="recommendForm">
+                    <button id="recommendBtn" class="submit-btn ai-roll-btn" type="submit">AI 추천 돌리기</button>
+                    <div class="practice-prompt">
+                        <input id="career" class="ai-roll-input" type="text" maxlength="500" autocomplete="off" placeholder="예) 컴퓨터공학 희망, 물리학 포함, 경제 제외" aria-label="진로와 추천 조건" aria-describedby="promptNote">
+                        <div class="practice-options">
+                            <label><input id="excludeCurrent" class="custom-checkbox" type="checkbox">현재 선택 과목 제외하고 추천</label>
+                            <button id="resetRecommendPins" type="button" hidden>핀 초기화</button>
+                        </div>
+                        <small id="promptNote">고정·필수·이수 과목은 유지됩니다. 긴 요청은 GPT-OSS에 전달될 수 있으니 개인정보를 적지 마세요.</small>
+                    </div>
+                </form>
             </div>
+            <div id="recommendResult" class="result" role="status"></div>
             <div id="validation" class="validation-results" role="status"></div>
             <div class="custom-save-section">
                 <div class="save-actions">
@@ -1191,21 +1263,10 @@ window.School123=(()=>{
             </div>
             <div class="easter-egg-wrap"><a href="../easteregg/" class="easter-egg">made by 10616 송율근</a></div>
         </section>
-        <section id="panel-3" class="panel tab-content" role="tabpanel" aria-label="AI 추천" hidden>
-            <label class="science-track-wrap" style="margin-top: 12px;"><input type="checkbox" class="track custom-checkbox">과학 중점 과정을 신청하시나요?</label>
+        <section id="panel-3" class="panel tab-content" role="tabpanel" aria-label="과목 안내" hidden>
+            <div class="warning-banner">💡 인터넷에 공개된 교과서 자료입니다. 김포고의 실제 교육과정이나 채택 교과서와 다를 수 있으니 참고용으로 활용해 주세요. ‘일부 미리보기’는 공개된 부분만 볼 수 있습니다.</div>
             <div id="recommendList"></div>
-            <form id="recommendForm" class="ai-roll-section">
-                <input id="career" class="ai-roll-input" type="text" maxlength="100" placeholder="원하시는 진로나 키워드 입력 (예: 컴공, 경영)" aria-label="희망 진로">
-                <button id="recommendBtn" class="submit-btn ai-roll-btn" type="submit" title="고정 과목을 유지하고 학점 조건을 검증하는 기기 내 추천입니다. GPT 상담은 AI 채팅에서 이용할 수 있습니다.">AI 추천 돌리기</button>
-            </form>
-            <div id="recommendResult" class="result" role="status"></div>
-            <div class="custom-save-section">
-                <div class="save-actions">
-                    <button class="saveSlot submit-btn" type="button">현재 과목 구성 저장하기</button>
-                    <button class="printBtn submit-btn" type="button" title="수강신청 확인서 PDF 다운로드">과목 파일 다운받기</button>
-                </div>
-                <div id="aiSlots" class="save-slot-list-container"></div>
-            </div>
+            <dialog id="bookChoice" aria-label="교과서 선택"></dialog>
             <div class="easter-egg-wrap"><a href="../easteregg/" class="easter-egg">made by 10616 송율근</a></div>
         </section>
         <section id="panel-4" class="panel tab-content chat" role="tabpanel" aria-label="개발자 문의" hidden>
@@ -1228,7 +1289,7 @@ window.School123=(()=>{
         <button id="nav-0" class="nav-item" role="tab" aria-selected="false" data-tab="0" type="button"><span class="nav-icon" aria-hidden="true">⚙️</span>AI 채팅</button>
         <button id="nav-1" class="nav-item" role="tab" aria-selected="false" data-tab="1" type="button"><span class="nav-icon" aria-hidden="true">📈</span>과목 선택률</button>
         <button id="nav-2" class="nav-item active" role="tab" aria-selected="true" data-tab="2" type="button"><span class="nav-icon" aria-hidden="true">📊</span>수강연습</button>
-        <button id="nav-3" class="nav-item" role="tab" aria-selected="false" data-tab="3" type="button"><span class="nav-icon" aria-hidden="true">💡</span>AI 추천</button>
+        <button id="nav-3" class="nav-item" role="tab" aria-selected="false" data-tab="3" type="button"><span class="nav-icon" aria-hidden="true">📖</span>과목 안내</button>
         <button id="nav-4" class="nav-item" role="tab" aria-selected="false" data-tab="4" type="button"><span class="nav-icon" aria-hidden="true">✉️</span>문의</button>
     </nav>
 </div>
@@ -2472,6 +2533,11 @@ const DATA = {"version":"2026-1-v2","courses":[{"id":"11_01","sem":"1-1","name":
   }
   // Specific majors precede general words. In particular, 천문학 must not match 문학.
   const careerRules=[
+    {test:/법학|법조|검사|변호|외교|정치|행정|경찰/,primary:['정치','법과 사회','사회와 문화'],names:['경제','세계사','논리와 사고','현대사회와 윤리']},
+    {test:/일어|일본/,primary:['일본어','일본어 회화','일본 문화','심화 일본어'],names:['동아시아 역사 기행','세계사']},
+    {test:/중문|중국/,primary:['중국어','중국어 회화','중국 문화'],names:['관광 중국어','동아시아 역사 기행','세계사']},
+    {test:/건축|건설|토목/,primary:['물리학','기하','역학과 에너지'],names:['미술 창작','도시의 미래 탐구','미적분 II']},
+    {test:/데이터|인공지능|코딩|프로그래밍|컴퓨터/,primary:['인공지능 기초','인공지능 수학','데이터 과학','정보 과학'],names:['소프트웨어와 생활','기하','미적분 II']},
     {test:/천문|천체|우주|항공우주|astronom|astrophys/i,primary:['지구과학','물리학','지구시스템 과학','행성우주과학'],names:['기하','미적분 II','역학과 에너지','전자기와 양자','인공지능 수학','데이터 과학','정보 과학']},
     {test:/컴공|컴퓨터|소프트|개발|로봇|전기|전자|정보보안|\bit\b|\bai\b/i,primary:['물리학','인공지능 수학','인공지능 기초'],names:['정보 과학','데이터 과학','미적분 II','소프트웨어와 생활','기하','역학과 에너지','전자기와 양자']},
     {test:/의학|의대|의약|간호|생명|약대|보건|의사|약학/,primary:['생명과학','화학'],names:['세포와 물질대사','생물의 유전','미적분 II','화학 반응의 세계','물질과 에너지']},
@@ -2489,31 +2555,72 @@ const DATA = {"version":"2026-1-v2","courses":[{"id":"11_01","sem":"1-1","name":
     {test:/공학|공대/,primary:['물리학','기하'],names:['미적분 II','역학과 에너지','전자기와 양자','인공지능 수학','데이터 과학']},
     {test:/인문|문과|어문|문학|국어|역사|철학/,primary:['주제 탐구 독서','세계사','현대사회와 윤리'],names:['언어생활 탐구','인문학과 윤리','논리와 사고','역사로 탐구하는 현대 세계','문화로 보는 한국사']}
   ];
-  function recommend(input,keyword='') {
+  function recommend(input,keyword='',opts={}) {
     const state=normalize(input),fixed=new Set([...required,...state.pinned,...(state.sciTrack?baseScience:[])]);
-    const conflict=partialError(fixed);if(conflict)return {ok:false,state,reason:'고정 과목을 유지하면 '+conflict};
-    const text=String(keyword).slice(0,500),matched=careerRules.find(r=>r.test.test(text));
-    const primary=new Set(matched?.primary||[]),targets=new Set([...(matched?.primary||[]),...(matched?.names||[])]);
+    const text=String(keyword).slice(0,500).normalize('NFKC');
+    const compact=v=>v.normalize('NFKC').replace(/[\s·]+/g,'').replace(/Ⅱ/g,'II').replace(/Ⅰ/g,'I').toLowerCase();
+    const matched=careerRules.filter(r=>r.test.test(text));
+    const primary=new Set(matched.flatMap(r=>r.primary));
+    const targets=new Set([...primary,...matched.flatMap(r=>r.names)]);
+    const excluded=new Set(opts.excluded||[]),wanted=new Set(),unwanted=new Set(),requiredNames=new Set();
+    const priority=Array.isArray(opts.prefer)?opts.prefer:[];
+    const avoid=new Set(opts.avoid||[]);
+    const list=[...new Set(courses.map(c=>c.name))].sort((a,b)=>b.length-a.length);
+    const pieces=text.split(/[,，;。\n.!?]|(?:하고|지만|대신|그리고)\s*/);
+    for(let part of pieces){
+      let q=compact(part).replace(/천문학/g,'천문').replace(/미적분2/g,'미적분ii').replace(/미적분1/g,'미적분i');
+      for(const name of list){
+        const v=compact(name),at=q.indexOf(v);
+        if(!v||at===-1)continue;
+        const tail=q.slice(at+v.length),head=q.slice(0,at);
+        const negative=/^(?:은|는|이|가|을|를|만|과목|수업|도|말고는)*(?:제외|빼|빼고|빼줘|빼주|금지|싫|말고|안듣|선택하지|넣지|빼고싶|하지마|빼면)/.test(tail)||/(?:제외|금지)(?:과목)?[:：]?$/.test(head);
+        if(negative)unwanted.add(name);
+        else {
+          wanted.add(name);
+          if(/^(?:은|는|이|가|을|를|만|도)*(?:꼭|반드시|필수|포함|넣어|유지|고정)/.test(tail)||/(?:꼭|반드시|필수|포함)[:：]?$/.test(head))requiredNames.add(name);
+        }
+        q=q.split(v).join('＊');
+      }
+    }
+    for(const c of courses){
+      if(unwanted.has(c.name))excluded.add(c.id);
+      if(requiredNames.has(c.name)&&courses.filter(x=>x.name===c.name).length===1)fixed.add(c.id);
+    }
+    if([...fixed].some(id=>excluded.has(id)))return {ok:false,state,reason:'제외하려는 과목이 필수·고정·이수 과목이거나 유지 중인 선택과 겹칩니다. 핀이나 제외 조건을 확인해 주세요.'};
+    const conflict=partialError(fixed,state.sciTrack);if(conflict)return {ok:false,state,reason:'고정 과목을 유지하면 '+conflict};
+    for(const name of wanted)targets.add(name);
+    for(const name of priority)targets.add(name);
+    const mustAppear=[...requiredNames].filter(n=>courses.filter(c=>c.name===n).length>1);
     const pairNames=[...new Set(courses.filter(c=>c.pair).map(c=>c.pair))];
     const pairBit=c=>c.pair?BigInt(1)<<BigInt(pairNames.indexOf(c.pair)):BigInt(0);
     const fixedPairs=new Set([...fixed].map(id=>byId.get(id).pair).filter(Boolean));
-    // The existing school's validation criteria are unchanged.
-    const metric=c=>[['국어','수학','영어'].includes(c.cat)?c.cred:0,c.cat==='사회'?c.cred:0,c.cat==='예술'?c.cred:0,['정보','제2외국어','한문','교양'].includes(c.cat)?c.cred:0,['수학','과학','정보'].includes(c.cat)?c.cred:0,c.sciAdv?1:0];
+    // Keep only interchangeable combinations. Include all changing credit totals,
+    // category minima and the precise courses referenced by conditional blocks.
+    const requiredRows=required.map(id=>byId.get(id));
+    const labels={kor:'국어',math:'수학',eng:'영어',his:'한국사',sci:'과학',pe:'체육'};
+    const categories=Object.keys(labels).filter(k=>requiredRows.filter(c=>c.cat===labels[k]).reduce((n,c)=>n+c.cred,0)<C[k]);
+    const conditions=[];
+    function collect(b){if(b.items)b.items.forEach(collect);else if(!['always','science'].includes(b.op))conditions.push(b);}
+    for(const rule of program.rules)if(rule.level!=='warning'){collect(rule.when);collect(rule.then);}
+    const relevant=c=>conditions.some(b=>(!b.ids.length||b.ids.includes(c.id))&&(!b.cats.length||b.cats.includes(c.cat))&&(!b.terms.length||b.terms.includes(c.sem))&&(b.kind==='all'||b.kind==='elective'&&!c.req||b.kind==='fixed'&&c.req||b.kind==='advanced'&&c.sciAdv||b.kind===c.type));
+    const tracked=new Set(courses.filter(c=>mustAppear.includes(c.name)||relevant(c)).map(c=>c.id));
+    const tag=ids=>tracked.size?'|'+ids.filter(id=>tracked.has(id)).join(','):'';
+    const metric=c=>[['국어','수학','영어'].includes(c.cat)?c.cred:0,c.cat==='사회'?c.cred:0,c.cat==='예술'?c.cred:0,['정보','제2외국어','한문','교양'].includes(c.cat)?c.cred:0,['수학','과학','정보'].includes(c.cat)?c.cred:0,c.sciAdv?1:0,c.cred,...categories.map(k=>c.cat===labels[k]?c.cred:0)];
     const add=(a,b)=>a.map((v,i)=>v+b[i]);
-    const base=required.reduce((sum,id)=>add(sum,metric(byId.get(id))),Array(6).fill(0));
-    const minima=[0,C.soc,C.art,C.etc,state.sciTrack?program.msi:0,state.sciTrack?program.advanced:0];
-    const score=c=>(primary.has(c.name)?5000:targets.has(c.name)?500:0)+(state.sciTrack&&c.sciAdv?20:0)+(state.sciTrack&&c.cat==='수학'?10:0);
+    const minima=[0,C.soc,C.art,C.etc,state.sciTrack?program.msi:0,state.sciTrack?program.advanced:0,C.total,...categories.map(k=>C[k])];
+    const base=requiredRows.reduce((sum,c)=>add(sum,metric(c)),Array(minima.length).fill(0));
+    const score=c=>(wanted.has(c.name)?100000:0)+(priority.includes(c.name)?8000-priority.indexOf(c.name)*300:0)-(avoid.has(c.name)?16000:0)+(primary.has(c.name)?5000:targets.has(c.name)?500:0)+(state.sciTrack&&c.sciAdv?20:0)+(state.sciTrack&&c.cat==='수학'?10:0);
     const prepared=new Map(courses.map(c=>[c.id,{c,bit:pairBit(c),m:metric(c),score:score(c)-(targets.has(c.name)?0:metric(c)[0])}]));
     const tasks=groupDefs.map(g=>{
       const sem=g.sem,limit=g.limit;
       const all=courses.filter(c=>!c.req&&groupOf(c)===g.key),mandatory=all.filter(c=>fixed.has(c.id));
-      const optional=all.filter(c=>!fixed.has(c.id)&&(!c.pair||!fixedPairs.has(c.pair))).map(c=>prepared.get(c.id)),need=limit-mandatory.length,options=new Map();
-      let initialMask=BigInt(0),initialMetrics=Array(6).fill(0),initialValue=0;
+      const optional=all.filter(c=>!excluded.has(c.id)&&!fixed.has(c.id)&&(!c.pair||!fixedPairs.has(c.pair))).map(c=>prepared.get(c.id)),need=limit-mandatory.length,options=new Map();
+      let initialMask=BigInt(0),initialMetrics=Array(minima.length).fill(0),initialValue=0;
       for(const c of mandatory){const p=prepared.get(c.id);initialMask|=p.bit;initialMetrics=add(initialMetrics,p.m);initialValue+=p.score;}
       function emit(chosen,mask,m,value){
         // No future semester can distinguish candidates with the same constraints.
         // Keep the better career choice before searching combinations of semesters.
-        const key=mask+'|'+m.join(',')+(program.rules.length?'|'+chosen.join(','):''),previous=options.get(key);
+        const key=mask+'|'+m.join(',')+tag(chosen),previous=options.get(key);
         if(!previous||value>previous.score)options.set(key,{ids:[...mandatory.map(c=>c.id),...chosen],mask,m,score:value});
       }
       function combine(start,left,chosen,mask,m,value){if(left===0){emit(chosen,mask,m,value);return;}
@@ -2526,9 +2633,9 @@ const DATA = {"version":"2026-1-v2","courses":[{"id":"11_01","sem":"1-1","name":
     });
     if(tasks.some(t=>!t.options.length))return {ok:false,state,reason:'고정 과목과 학기별 선택 개수를 동시에 만족할 수 없습니다.'};
     tasks.sort((a,b)=>a.options.length-b.options.length);
-    const remaining=[];remaining[tasks.length]={max:Array(6).fill(0),min:Array(6).fill(0),score:0};
-    for(let i=tasks.length-1;i>=0;i--){const task=tasks[i],next=remaining[i+1];const max=Array(6).fill(-Infinity),min=Array(6).fill(Infinity);
-      for(const option of task.options)for(let k=0;k<6;k++){max[k]=Math.max(max[k],option.m[k]);min[k]=Math.min(min[k],option.m[k]);}
+    const remaining=[];remaining[tasks.length]={max:Array(minima.length).fill(0),min:Array(minima.length).fill(0),score:0};
+    for(let i=tasks.length-1;i>=0;i--){const task=tasks[i],next=remaining[i+1];const max=Array(minima.length).fill(-Infinity),min=Array(minima.length).fill(Infinity);
+      for(const option of task.options)for(let k=0;k<minima.length;k++){max[k]=Math.max(max[k],option.m[k]);min[k]=Math.min(min[k],option.m[k]);}
       remaining[i]={max:add(max,next.max),min:add(min,next.min),score:task.options[0].score+next.score};
     }
     let nodes=0,answer=null,bestScore=-Infinity,lastImprovement=0,limited=false;const MAX_NODES=350000,IMPROVEMENT_BUDGET=10000,visited=new Map();
@@ -2536,11 +2643,11 @@ const DATA = {"version":"2026-1-v2","courses":[{"id":"11_01","sem":"1-1","name":
       // Bound both the initial feasibility search and extra work after a valid result.
       // A bounded result is never described as a globally optimal configuration.
       if(++nodes>MAX_NODES||answer&&nodes-lastImprovement>IMPROVEMENT_BUDGET){limited=true;return;}
-      if(value+remaining[index].score<=bestScore||total[0]+remaining[index].min[0]>C.kys)return;
-      for(let k=1;k<6;k++)if(total[k]+remaining[index].max[k]<minima[k])return;
+      if(total[6]+remaining[index].min[6]>C.total||value+remaining[index].score<=bestScore||total[0]+remaining[index].min[0]>C.kys)return;
+      for(let k=1;k<minima.length;k++)if(total[k]+remaining[index].max[k]<minima[k])return;
       if(index===tasks.length){const candidate={courses:[...required,...ids],pinned:[...state.pinned],sciTrack:state.sciTrack};
-        if(analyze(candidate).valid){answer=candidate;bestScore=value;lastImprovement=nodes;}return;}
-      const key=index+':'+mask+':'+(program.rules.length?ids.join(','):'')+':'+total[0]+':'+total.slice(1).map((v,i)=>Math.min(v,minima[i+1])).join(',');
+        if(mustAppear.every(n=>candidate.courses.some(id=>byId.get(id).name===n))&&analyze(candidate).valid){answer=candidate;bestScore=value;lastImprovement=nodes;}return;}
+      const key=index+':'+mask+':'+tag(ids)+':'+total[0]+':'+total.slice(1).map((v,i)=>Math.min(v,minima[i+1])).join(',');
       if((visited.get(key)??-Infinity)>=value)return;visited.set(key,value);
       for(const option of tasks[index].options){if(mask&option.mask)continue;
         if(value+option.score+remaining[index+1].score<=bestScore)break;
@@ -2553,7 +2660,7 @@ const DATA = {"version":"2026-1-v2","courses":[{"id":"11_01","sem":"1-1","name":
     const missingPrimary=[...primary].filter(name=>!answer.courses.some(id=>byId.get(id).name===name));
     return {ok:true,state:normalize(answer),reason:targets.size?'이수 조건을 확인한 진로 맞춤 구성을 만들었습니다.':'이수 조건을 확인한 기본 구성을 만들었습니다. 진로 키워드를 입력하면 선호 과목을 반영합니다.',missingPrimary};
   }
-  return Object.freeze({version:effective.version,program,courses:Object.freeze(courses),semesters:Object.freeze(semesters),normalize,analyze,canToggle,toggleTrack,recommend});
+  return Object.freeze({plannerFactory:create,version:effective.version,program,courses:Object.freeze(courses),semesters:Object.freeze(semesters),normalize,analyze,canToggle,toggleTrack,recommend});
  }
  return Object.freeze({...create(),create});
 });
@@ -2585,8 +2692,8 @@ const DATA = {"version":"2026-1-v2","courses":[{"id":"11_01","sem":"1-1","name":
       tab.setAttribute('aria-selected',String(active));
       tab.classList.toggle('active',active);
     });
-    document.getElementById('resetBtn').hidden=index!==2&&index!==3;
-    document.getElementById('pinResetBtn').hidden=index!==3;
+    document.getElementById('resetBtn').hidden=index!==2;
+    document.getElementById('pinResetBtn').hidden=true;
     document.getElementById('clearAi').hidden=index!==0;
   }
 
@@ -3126,6 +3233,7 @@ return {HEARTBEAT_MS,EXPIRES_MS,countVisitors,start};
   function encodeBody(payload) {
     if (!Array.isArray(payload?.messages) || !payload.messages.length || !Array.isArray(payload.courses)) throw new ChatError('invalid');
     const data = {
+      ...(payload.site?{site:payload.site,mode:payload.mode||'chat',exclude:payload.exclude===true}:{}),
       messages:payload.messages.map(message=>({role:message.role,text:message.text})),
       courses:payload.courses,
       sciTrack:payload.sciTrack === true
@@ -3177,7 +3285,7 @@ return {HEARTBEAT_MS,EXPIRES_MS,countVisitors,start};
       try {
         response = await fetcher(endpoint, {
           method:'POST', mode:'cors', credentials:'omit', cache:'no-store', redirect:'error',
-          referrerPolicy:'no-referrer', signal:AbortSignal.timeout(60000),
+          referrerPolicy:'no-referrer', signal:AbortSignal.timeout(payload.mode==='recommend'?11000:60000),
           headers:{'Content-Type':'application/json',Accept:'application/json',Authorization:'Bearer '+token},
           body
         });
@@ -3226,7 +3334,7 @@ function withExtra123(value){
  if(!missing123)return value;
  return {...value,courses:[...new Set([...value.courses,...missing123.courses])],pinned:[...new Set([...value.pinned,...missing123.pinned])]};
 }
-window.CoursePresentation={applyCatalogue(data){E=CourseEngine.create(data);state=E.normalize(withExtra123(state));if(data.program)missing123=null;
+window.CoursePresentation={applyCatalogue(data){$('recommendResult').replaceChildren();E=CourseEngine.create(data);state=E.normalize(withExtra123(state));if(data.program)missing123=null;
 if(recommendation)recommendation=E.normalize(recommendation);render();renderRates();},refresh(){render();},getCatalogue(){return {version:E.version,courses:E.courses,semesters:E.semesters};},previewState(value){if(!App.studioPreview)return;state=E.normalize(value);render();}};
 const make=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 const accountRow=document.querySelector('#dashboardBanner .banner-inner');
@@ -3400,34 +3508,93 @@ function render(){
  queueTrackOffer();
  const rows=[[['total','총 교과 학점',174],['kys','국·영·수 제한',81]],[['kor','국어',8],['math','수학',8],['eng','영어',8]],[['his','한국사',6],['soc','사회',8],['sci','과학',10]],[['pe','체육',10],['art','예술',6]],[['info','정보',0],['msi','수학/과학/정보',state.sciTrack?79:0],['etc','정보/외국어/한문/교양',15]]];
  $('stats').replaceChildren(...rows.map(specs=>{const row=make('div','stats-grid-'+specs.length);for(const [key,label,oldTarget]of specs){const target=E.program.credits[key]??(key==='msi'&&state.sciTrack?E.program.msi:oldTarget);const item=make('div','stat-item'),value=make('div','stat-value'),v=a.totals[key]||0;const good=key==='total'?v===target:key==='kys'?v<=target:!target||v>=target;const number=make('span','stat-val-left'+(target?(good?' color-green':' color-red'):''),v);number.id='val-'+key;value.append(number,make('span','stat-val-right',target?'/ '+target:''));item.append(make('div','stat-title',label),value);row.append(item);}return row;}));
- renderCourses($('courseList'),false,a);renderCourses($('recommendList'),true,E.analyze(recommendationState()));if($('validation').childNodes.length)validation();
+ renderCourses($('courseList'),false,a);renderBooks127();$('resetRecommendPins').hidden=!recommendationState().pinned.length;if($('validation').childNodes.length)validation();
 }
 function courseInfo(c,stat=false){const main=make('div',stat?'stat-rate-main':'course-main'),top=make('div','course-top'),name=make('span','course-name',c.name.replace(/(\D)(\d)$/,'$1 $2'));name.title=c.name;top.append(name);const tags=make('div','course-tags');let grade='tag-grade-5';if(c.grade.includes('3단계'))grade='tag-grade-3';if(c.grade==='5단계/등급X')grade='tag-grade-5nx';if(c.grade==='P/F')grade='tag-grade-pf';tags.append(make('span','tag tag-type-'+c.type,c.type),make('span','tag tag-category',c.cat),make('span','tag '+grade,c.grade));if(stat)tags.append(make('span','tag stat-credits',c.cred+'학점'));main.append(top,tags);return main;}
+// Only publisher viewers confirmed for this curriculum are linked.
+// Reuse across terms by subject name. Never use a course ID as a book ID.
+const editionBooks127={"2022":{"경제":["천재교과서","https://text.tsherpa.co.kr/modal/preview_file.html?filePath=/00_%EA%B5%90%EA%B3%BC%EC%84%9C%ED%99%8D%EB%B3%B4%EA%B4%80_%EA%B3%A0%EB%93%B1/%EA%B5%90%EA%B3%BC%EC%84%9CPDF/04_%EC%82%AC%ED%9A%8C_%EC%97%AD%EC%82%AC_%EB%8F%84%EB%8D%95/%EC%B2%9C%EC%9E%AC_%EA%B3%A0%EB%93%B1_%EA%B2%BD%EC%A0%9C(%EA%B9%80%ED%83%9C%ED%99%98)_%EA%B5%90%EA%B3%BC%EC%84%9C.pdf",true,24],"경제수학":["씨마스","https://viewer.cmass.kr/html/ebook/25exh/high/math_sci/H22_EcoMath/H22_EcoMath_text/H22_EcoMath_text.html",false,236],"기후변화와지속가능한세계":["씨마스","https://viewer.cmass.kr/html/ebook/25exh/high/society/H22_CCNSusWorld/H22_CCNSusWorld_text/H22_CCNSusWorld_text.html",false,204],"기후변화와환경생태":["씨마스","https://viewer.cmass.kr/html/ebook/25exh/high/math_sci/H22_CCEnviron/H22_CCEnviron_text/H22_CCEnviron_text.html",false,199],"도시의미래탐구":["천재교과서","https://text.tsherpa.co.kr/modal/preview_file.html?filePath=/00_%EA%B5%90%EA%B3%BC%EC%84%9C%ED%99%8D%EB%B3%B4%EA%B4%80_%EA%B3%A0%EB%93%B1/%EA%B5%90%EA%B3%BC%EC%84%9CPDF/04_%EC%82%AC%ED%9A%8C_%EC%97%AD%EC%82%AC_%EB%8F%84%EB%8D%95/%EC%B2%9C%EC%9E%AC_%EA%B3%A0%EB%93%B1_%EB%8F%84%EC%8B%9C%EC%9D%98%EB%AF%B8%EB%9E%98%ED%83%90%EA%B5%AC(%EA%B9%80%EC%98%81%ED%98%B8)_%EA%B5%90%EA%B3%BC%EC%84%9C.pdf",true,12],"독서토론과글쓰기":["천재교과서","https://text.tsherpa.co.kr/modal/preview_file.html?filePath=/00_%EA%B5%90%EA%B3%BC%EC%84%9C%ED%99%8D%EB%B3%B4%EA%B4%80_%EA%B3%A0%EB%93%B1/%EA%B5%90%EA%B3%BC%EC%84%9CPDF/01_%EA%B5%AD%EC%96%B4/%EC%B2%9C%EC%9E%AC_%EA%B3%A0%EB%93%B1_%EB%8F%85%EC%84%9C%20%ED%86%A0%EB%A1%A0%EA%B3%BC%20%EA%B8%80%EC%93%B0%EA%B8%B0(%EA%B9%80%EC%A3%BC%ED%99%98)_%EA%B5%90%EA%B3%BC%EC%84%9C.pdf",false,240],"동아시아역사기행":["천재교과서","https://text.tsherpa.co.kr/modal/preview_file.html?filePath=/00_%EA%B5%90%EA%B3%BC%EC%84%9C%ED%99%8D%EB%B3%B4%EA%B4%80_%EA%B3%A0%EB%93%B1/%EA%B5%90%EA%B3%BC%EC%84%9CPDF/04_%EC%82%AC%ED%9A%8C_%EC%97%AD%EC%82%AC_%EB%8F%84%EB%8D%95/%EC%B2%9C%EC%9E%AC_%EA%B3%A0%EB%93%B1_%20%EB%8F%99%EC%95%84%EC%8B%9C%EC%95%84%EC%97%AD%EC%82%AC%EA%B8%B0%ED%96%89(%EA%B9%80%EC%A0%95%EC%9D%B8)_%EA%B5%90%EA%B3%BC%EC%84%9C.pdf",true,11],"매체의사소통":["천재교과서","https://text.tsherpa.co.kr/modal/preview_file.html?filePath=/00_%EA%B5%90%EA%B3%BC%EC%84%9C%ED%99%8D%EB%B3%B4%EA%B4%80_%EA%B3%A0%EB%93%B1/%EA%B5%90%EA%B3%BC%EC%84%9CPDF/01_%EA%B5%AD%EC%96%B4/%EC%B2%9C%EC%9E%AC_%EA%B3%A0%EB%93%B1_%EB%A7%A4%EC%B2%B4%20%EC%9D%98%EC%82%AC%EC%86%8C%ED%86%B5(%EC%9D%B4%EC%A7%80%EC%84%A0)_%EA%B5%90%EA%B3%BC%EC%84%9C.pdf",true,21],"문학과영상":["천재교과서","https://text.tsherpa.co.kr/modal/preview_file.html?filePath=/00_%EA%B5%90%EA%B3%BC%EC%84%9C%ED%99%8D%EB%B3%B4%EA%B4%80_%EA%B3%A0%EB%93%B1/%EA%B5%90%EA%B3%BC%EC%84%9CPDF/01_%EA%B5%AD%EC%96%B4/%EC%B2%9C%EC%9E%AC_%EA%B3%A0%EB%93%B1_%EB%AC%B8%ED%95%99%EA%B3%BC%EC%98%81%EC%83%81(%EA%B9%80%EB%8F%99%ED%99%98)_%EA%B5%90%EA%B3%BC%EC%84%9C.pdf",true,26],"미디어영어":["천재교과서","https://text.tsherpa.co.kr/modal/preview_file.html?filePath=/00_%EA%B5%90%EA%B3%BC%EC%84%9C%ED%99%8D%EB%B3%B4%EA%B4%80_%EA%B3%A0%EB%93%B1/%EA%B5%90%EA%B3%BC%EC%84%9CPDF/02_%EC%98%81%EC%96%B4/%EC%B2%9C%EC%9E%AC_%EA%B3%A0%EB%93%B1_%EB%AF%B8%EB%94%94%EC%96%B4%EC%98%81%EC%96%B4(%EC%98%A4%EC%98%81%EC%9D%BC)_%EA%B5%90%EA%B3%BC%EC%84%9C.pdf",true,13],"법과사회":["천재교과서","https://text.tsherpa.co.kr/modal/preview_file.html?filePath=/00_%EA%B5%90%EA%B3%BC%EC%84%9C%ED%99%8D%EB%B3%B4%EA%B4%80_%EA%B3%A0%EB%93%B1/%EA%B5%90%EA%B3%BC%EC%84%9CPDF/04_%EC%82%AC%ED%9A%8C_%EC%97%AD%EC%82%AC_%EB%8F%84%EB%8D%95/%EC%B2%9C%EC%9E%AC_%EA%B3%A0%EB%93%B1_%EB%B2%95%EA%B3%BC%EC%82%AC%ED%9A%8C(%EB%B0%95%EC%84%B1%ED%98%81)_%EA%B5%90%EA%B3%BC%EC%84%9C.pdf",true,12],"사회문제탐구":["씨마스","https://viewer.cmass.kr/html/ebook/25exh/high/society/H22_SocialIssues/H22_SocialIssues_text/H22_SocialIssues_text.html",false,220],"세계문화와영어":["천재교과서","https://text.tsherpa.co.kr/modal/preview_file.html?filePath=/00_%EA%B5%90%EA%B3%BC%EC%84%9C%ED%99%8D%EB%B3%B4%EA%B4%80_%EA%B3%A0%EB%93%B1/%EA%B5%90%EA%B3%BC%EC%84%9CPDF/02_%EC%98%81%EC%96%B4/%EC%B2%9C%EC%9E%AC_%EA%B3%A0%EB%93%B1_%EC%84%B8%EA%B3%84%20%EB%AC%B8%ED%99%94%EC%99%80%20%EC%98%81%EC%96%B4(%EA%B0%95%EA%B7%9C%ED%95%9C)_%EA%B5%90%EA%B3%BC%EC%84%9C.pdf",true,26],"세계사":["비상교육","https://ibook.vivasam.com/CBS_iBook/6884/contents/index.html?skin=basic01",false,228],"세계시민과지리":["비상교육","https://ibook.vivasam.com/CBS_iBook/6855/contents/index.html?skin=basic01",false,231],"소프트웨어와생활":["씨마스","https://viewer.cmass.kr/html/ebook/25exh/high/info_tech/H22_Software/H22_Software_text/H22_Software_text.html",false,220],"수학과문화":["씨마스","https://viewer.cmass.kr/html/ebook/25exh/high/math_sci/H22_MathCulture/H22_MathCulture_text/H22_MathCulture_text.html",false,164],"심화영어":["천재교과서","https://text.tsherpa.co.kr/modal/preview_file.html?filePath=/00_%EA%B5%90%EA%B3%BC%EC%84%9C%ED%99%8D%EB%B3%B4%EA%B4%80_%EA%B3%A0%EB%93%B1/%EA%B5%90%EA%B3%BC%EC%84%9CPDF/02_%EC%98%81%EC%96%B4/%EC%B2%9C%EC%9E%AC_%EA%B3%A0%EB%93%B1_%EC%8B%AC%ED%99%94%EC%98%81%EC%96%B4(%EC%8B%A0%EC%A0%95%EC%95%84)_%EA%B5%90%EA%B3%BC%EC%84%9C.pdf",false,183],"심화영어독해와작문":["천재교과서","https://text.tsherpa.co.kr/modal/preview_file.html?filePath=/00_%EA%B5%90%EA%B3%BC%EC%84%9C%ED%99%8D%EB%B3%B4%EA%B4%80_%EA%B3%A0%EB%93%B1/%EA%B5%90%EA%B3%BC%EC%84%9CPDF/02_%EC%98%81%EC%96%B4/%EC%B2%9C%EC%9E%AC_%EA%B3%A0%EB%93%B1_%EC%8B%AC%ED%99%94%EC%98%81%EC%96%B4%EB%8F%85%ED%95%B4%EC%99%80%EC%9E%91%EB%AC%B8(%EC%98%A4%EC%98%81%EC%9D%BC)_%EA%B5%90%EA%B3%BC%EC%84%9C.pdf",true,13],"언어생활탐구":["천재교과서","https://text.tsherpa.co.kr/modal/preview_file.html?filePath=/00_%EA%B5%90%EA%B3%BC%EC%84%9C%ED%99%8D%EB%B3%B4%EA%B4%80_%EA%B3%A0%EB%93%B1/%EA%B5%90%EA%B3%BC%EC%84%9CPDF/01_%EA%B5%AD%EC%96%B4/%EC%B2%9C%EC%9E%AC_%EA%B3%A0%EB%93%B1_%EC%96%B8%EC%96%B4%EC%83%9D%ED%99%9C%ED%83%90%EA%B5%AC(%EC%A0%84%EC%9D%80%EC%A3%BC)_%EA%B5%90%EA%B3%BC%EC%84%9C.pdf",true,13],"여행지리":["씨마스","https://viewer.cmass.kr/html/ebook/25exh/high/society/H22_TravelGeography/H22_TravelGeography_text/H22_TravelGeography_text.html",false,220],"역사로탐구하는현대세계":["씨마스","https://viewer.cmass.kr/html/ebook/25exh/high/society/H22_MWorldInHistory/H22_MWorldInHistory_text/H22_MWorldInHistory_text.html",false,220],"영어발표와토론":["천재교과서","https://text.tsherpa.co.kr/modal/preview_file.html?filePath=/00_%EA%B5%90%EA%B3%BC%EC%84%9C%ED%99%8D%EB%B3%B4%EA%B4%80_%EA%B3%A0%EB%93%B1/%EA%B5%90%EA%B3%BC%EC%84%9CPDF/02_%EC%98%81%EC%96%B4/%EC%B2%9C%EC%9E%AC_%EA%B3%A0%EB%93%B1_%EC%98%81%EC%96%B4%20%EB%B0%9C%ED%91%9C%EC%99%80%20%ED%86%A0%EB%A1%A0(%EA%B9%80%ED%98%84%EC%A7%84)_%EA%B5%90%EA%B3%BC%EC%84%9C.pdf",true,24],"윤리문제탐구":["씨마스","https://viewer.cmass.kr/html/ebook/25exh/high/society/H22_EthicalIssues/H22_EthicalIssues_text/H22_EthicalIssues_text.html",false,220],"윤리와사상":["씨마스","https://viewer.cmass.kr/html/ebook/25exh/high/society/H22_EthicsNIdeal/H22_EthicsNIdeal_text/H22_EthicsNIdeal_text.html",false,204],"융합과학탐구":["천재교과서","https://text.tsherpa.co.kr/modal/preview_file.html?filePath=/00_%EA%B5%90%EA%B3%BC%EC%84%9C%ED%99%8D%EB%B3%B4%EA%B4%80_%EA%B3%A0%EB%93%B1/%EA%B5%90%EA%B3%BC%EC%84%9CPDF/05_%EA%B3%BC%ED%95%99/%EC%B2%9C%EC%9E%AC_%EA%B3%A0%EB%93%B1_%EC%9C%B5%ED%95%A9%EA%B3%BC%ED%95%99%ED%83%90%EA%B5%AC(%EC%8B%A0%EC%98%81%EC%A4%80)_%EA%B5%90%EA%B3%BC%EC%84%9C.pdf",true,26],"인공지능기초":["씨마스","https://viewer.cmass.kr/html/ebook/25exh/high/info_tech/H22_AI/H22_AI_text/H22_AI_text.html",false,252],"인공지능수학":["씨마스","https://viewer.cmass.kr/html/ebook/25exh/high/math_sci/H22_AIMath/H22_AIMath_text/H22_AIMath_text.html",false,220],"인문학과윤리":["길벗","https://storage.googleapis.com/gilbut-homepage/preview/high/2022_humanitiesethics_textbook/index.html",false,226],"전문수학":["천재교과서","https://text.tsherpa.co.kr/modal/preview_file.html?filePath=/00_%EA%B5%90%EA%B3%BC%EC%84%9C%ED%99%8D%EB%B3%B4%EA%B4%80_%EA%B3%A0%EB%93%B1/%EA%B5%90%EA%B3%BC%EC%84%9CPDF/03_%EC%88%98%ED%95%99/%EC%B2%9C%EC%9E%AC_%EA%B3%A0%EB%93%B1_%EC%A0%84%EB%AC%B8%EC%88%98%ED%95%99(%ED%99%8D%EC%A7%84%EA%B3%A4)_%EA%B5%90%EA%B3%BC%EC%84%9C.pdf",true,100],"정보":["씨마스","https://viewer.cmass.kr/html/ebook/25exh/high/info_tech/H22_Info/H22_Info_text/H22_Info_text.html",false,252],"정치":["천재교과서","https://text.tsherpa.co.kr/modal/preview_file.html?filePath=/00_%EA%B5%90%EA%B3%BC%EC%84%9C%ED%99%8D%EB%B3%B4%EA%B4%80_%EA%B3%A0%EB%93%B1/%EA%B5%90%EA%B3%BC%EC%84%9CPDF/04_%EC%82%AC%ED%9A%8C_%EC%97%AD%EC%82%AC_%EB%8F%84%EB%8D%95/%EC%B2%9C%EC%9E%AC_%EA%B3%A0%EB%93%B1_%EC%A0%95%EC%B9%98(%EA%B9%80%EB%AA%85%EC%A0%95)_%EA%B5%90%EA%B3%BC%EC%84%9C.pdf",true,9],"주제탐구독서":["천재교과서","https://text.tsherpa.co.kr/modal/preview_file.html?filePath=/00_%EA%B5%90%EA%B3%BC%EC%84%9C%ED%99%8D%EB%B3%B4%EA%B4%80_%EA%B3%A0%EB%93%B1/%EA%B5%90%EA%B3%BC%EC%84%9CPDF/01_%EA%B5%AD%EC%96%B4/%EC%B2%9C%EC%9E%AC_%EA%B3%A0%EB%93%B1_%EC%A3%BC%EC%A0%9C%ED%83%90%EA%B5%AC%EB%8F%85%EC%84%9C(%EC%A1%B0%ED%95%98%EC%97%B0)_%EA%B5%90%EA%B3%BC%EC%84%9C.pdf",true,29],"한국지리탐구":["천재교과서","https://text.tsherpa.co.kr/modal/preview_file.html?filePath=/00_%EA%B5%90%EA%B3%BC%EC%84%9C%ED%99%8D%EB%B3%B4%EA%B4%80_%EA%B3%A0%EB%93%B1/%EA%B5%90%EA%B3%BC%EC%84%9CPDF/04_%EC%82%AC%ED%9A%8C_%EC%97%AD%EC%82%AC_%EB%8F%84%EB%8D%95/%EC%B2%9C%EC%9E%AC_%EA%B3%A0%EB%93%B1_%ED%95%9C%EA%B5%AD%EC%A7%80%EB%A6%AC%20%ED%83%90%EA%B5%AC(%EC%A1%B0%EB%8C%80%ED%97%8C)_%EA%B5%90%EA%B3%BC%EC%84%9C.pdf",true,24],"현대사회와윤리":["씨마스","https://viewer.cmass.kr/html/ebook/25exh/high/society/H22_MSocNEthics/H22_MSocNEthics_text/H22_MSocNEthics_text.html",false,228],"논리와사고":["천재교과서","https://text.tsherpa.co.kr/modal/preview_file.html?filePath=/00_%EA%B5%90%EA%B3%BC%EC%84%9C%ED%99%8D%EB%B3%B4%EA%B4%80_%EA%B3%A0%EB%93%B1/%EA%B5%90%EA%B3%BC%EC%84%9CPDF/09_%EA%B5%90%EC%96%91/%EC%B2%9C%EC%9E%AC_%EA%B3%A0%EB%93%B1_%EB%85%BC%EB%A6%AC%EC%99%80%20%EC%82%AC%EA%B3%A0(%EC%97%AC%EC%98%81%EC%84%9C)_%EA%B5%90%EA%B3%BC%EC%84%9C.pdf",true,18],"미술감상과비평":["천재교과서","https://text.tsherpa.co.kr/modal/preview_file.html?filePath=/00_%EA%B5%90%EA%B3%BC%EC%84%9C%ED%99%8D%EB%B3%B4%EA%B4%80_%EA%B3%A0%EB%93%B1/%EA%B5%90%EA%B3%BC%EC%84%9CPDF/07_%EC%9D%8C%EC%95%85_%EB%AF%B8%EC%88%A0_%EC%B2%B4%EC%9C%A1/%EC%B2%9C%EC%9E%AC_%EA%B3%A0%EB%93%B1_%EB%AF%B8%EC%88%A0%20%EA%B0%90%EC%83%81%EA%B3%BC%20%EB%B9%84%ED%8F%89(%EA%B9%80%EC%84%A0%EC%95%84)_%EA%B5%90%EA%B3%BC%EC%84%9C.pdf",true,64],"스포츠생활1":["씨마스","https://viewer.cmass.kr/html/ebook/25exh/high/phyedu/H22_SportsLife1/H22_SportsLife1_text/H22_SportsLife1_text.html",false,196],"스포츠생활2":["씨마스","https://viewer.cmass.kr/html/ebook/25exh/high/phyedu/H22_SportsLife2/H22_SportsLife2_text/H22_SportsLife2_text.html",false,196],"심화일본어":["다락원","https://darakwon.hscdn.com:8082/pds/ebook/textbook_2022/11782/",false,"부록"],"음악":["천재교과서","https://text.tsherpa.co.kr/modal/preview_file.html?filePath=/00_%EA%B5%90%EA%B3%BC%EC%84%9C%ED%99%8D%EB%B3%B4%EA%B4%80_%EA%B3%A0%EB%93%B1/%EA%B5%90%EA%B3%BC%EC%84%9CPDF/07_%EC%9D%8C%EC%95%85_%EB%AF%B8%EC%88%A0_%EC%B2%B4%EC%9C%A1/%EC%B2%9C%EC%9E%AC_%EA%B3%A0%EB%93%B1_%EC%9D%8C%EC%95%85(%EC%B5%9C%EC%9D%80%EC%8B%9D)_%EA%B5%90%EA%B3%BC%EC%84%9C.pdf",true,78],"음악감상과비평":["천재교과서","https://text.tsherpa.co.kr/modal/preview_file.html?filePath=/00_%EA%B5%90%EA%B3%BC%EC%84%9C%ED%99%8D%EB%B3%B4%EA%B4%80_%EA%B3%A0%EB%93%B1/%EA%B5%90%EA%B3%BC%EC%84%9CPDF/07_%EC%9D%8C%EC%95%85_%EB%AF%B8%EC%88%A0_%EC%B2%B4%EC%9C%A1/%EC%B2%9C%EC%9E%AC_%EA%B3%A0%EB%93%B1_%EC%9D%8C%EC%95%85%20%EA%B0%90%EC%83%81%EA%B3%BC%EB%B9%84%ED%8F%89(%EC%A0%95%EB%AF%B8%EC%98%81)_%EA%B5%90%EA%B3%BC%EC%84%9C.pdf",true,14],"음악연주와창작":["천재교과서","https://text.tsherpa.co.kr/modal/preview_file.html?filePath=/00_%EA%B5%90%EA%B3%BC%EC%84%9C%ED%99%8D%EB%B3%B4%EA%B4%80_%EA%B3%A0%EB%93%B1/%EA%B5%90%EA%B3%BC%EC%84%9CPDF/07_%EC%9D%8C%EC%95%85_%EB%AF%B8%EC%88%A0_%EC%B2%B4%EC%9C%A1/%EC%B2%9C%EC%9E%AC_%EA%B3%A0%EB%93%B1_%EC%9D%8C%EC%95%85%20%EC%97%B0%EC%A3%BC%EC%99%80%20%EC%B0%BD%EC%9E%91(%EC%A0%95%EB%AF%B8%EC%98%81)_%EA%B5%90%EA%B3%BC%EC%84%9C.pdf",true,29],"일본문화":["길벗","https://textbook.gilbut.co.kr/storage/gcs/preview/high/2022-japanese-culture/index.html",false,196],"일본어":["길벗","https://textbook.gilbut.co.kr/storage/gcs/preview/high/2022-japanese/index.html",false,200],"일본어회화":["길벗","https://textbook.gilbut.co.kr/storage/gcs/preview/high/2022-japanese-conversation/index.html",false,172],"중국문화":["천재교과서","https://text.tsherpa.co.kr/modal/preview_file.html?filePath=/00_%EA%B5%90%EA%B3%BC%EC%84%9C%ED%99%8D%EB%B3%B4%EA%B4%80_%EA%B3%A0%EB%93%B1/%EA%B5%90%EA%B3%BC%EC%84%9CPDF/08_%ED%95%9C%EB%AC%B8_%EC%A4%91%EA%B5%AD%EC%96%B4_%EC%9D%BC%EB%B3%B8%EC%96%B4/%EC%B2%9C%EC%9E%AC_%EA%B3%A0%EB%93%B1_%EC%A4%91%EA%B5%AD%EB%AC%B8%ED%99%94(%EA%B9%80%EB%8C%80%EC%98%A4)_%EA%B5%90%EA%B3%BC%EC%84%9C.pdf",true,7],"중국어":["천재교과서","https://text.tsherpa.co.kr/modal/preview_file.html?filePath=/00_%EA%B5%90%EA%B3%BC%EC%84%9C%ED%99%8D%EB%B3%B4%EA%B4%80_%EA%B3%A0%EB%93%B1/%EA%B5%90%EA%B3%BC%EC%84%9CPDF/08_%ED%95%9C%EB%AC%B8_%EC%A4%91%EA%B5%AD%EC%96%B4_%EC%9D%BC%EB%B3%B8%EC%96%B4/%EC%B2%9C%EC%9E%AC_%EA%B3%A0%EB%93%B1_%EC%A4%91%EA%B5%AD%EC%96%B4(%EA%B9%80%EB%8C%80%EC%98%A4)_%EA%B5%90%EA%B3%BC%EC%84%9C.pdf",true,6],"중국어회화":["다락원","https://darakwon.hscdn.com:8082/pds/ebook/textbook_2022/11983/",false,182],"체육1":["씨마스","https://viewer.cmass.kr/html/ebook/25exh/high/phyedu/H22_PhyEdu1/H22_PhyEdu1_text/H22_PhyEdu1_text.html",false,196],"체육2":["씨마스","https://viewer.cmass.kr/html/ebook/25exh/high/phyedu/H22_PhyEdu2/H22_PhyEdu2_text/H22_PhyEdu2_text.html",false,196],"통합사회2":["비상교육","https://ibook.vivasam.com/CBS_iBook/5553/contents/index.html?skin=basic01",false,169],"한문":["천재교과서","https://text.tsherpa.co.kr/modal/preview_file.html?filePath=/00_%EA%B5%90%EA%B3%BC%EC%84%9C%ED%99%8D%EB%B3%B4%EA%B4%80_%EA%B3%A0%EB%93%B1/%EA%B5%90%EA%B3%BC%EC%84%9CPDF/08_%ED%95%9C%EB%AC%B8_%EC%A4%91%EA%B5%AD%EC%96%B4_%EC%9D%BC%EB%B3%B8%EC%96%B4/%EC%B2%9C%EC%9E%AC_%EA%B3%A0%EB%93%B1_%ED%95%9C%EB%AC%B8(%EC%95%88%EB%8C%80%ED%9A%8C)_%EA%B5%90%EA%B3%BC%EC%84%9C.pdf",false,213],"독서와작문":["비상교육","https://ibook.vivasam.com/CBS_iBook/7162/contents/index.html?skin=basic01",false,233],"데이터과학":["씨마스","https://viewer.cmass.kr/html/ebook/25exh/high/info_tech/H22_DataScience/H22_DataScience_text/H22_DataScience_text.html",false,252],"정보과학":["씨마스","https://viewer.cmass.kr/html/ebook/25exh/high/info_tech/H22_InfoScience/H22_InfoScience_text/H22_InfoScience_text.html",false,356],"스포츠과학":["씨마스","https://viewer.cmass.kr/html/ebook/25exh/high/phyedu/H22_SportsScience/H22_SportsScience_text/H22_SportsScience_text.html",false,196],"스포츠문화":["씨마스","https://viewer.cmass.kr/html/ebook/25exh/high/phyedu/H22_SportsCulture/H22_SportsCulture_text/H22_SportsCulture_text.html",false,196],"미술":["씨마스","https://viewer.cmass.kr/html/ebook/25exh/high/art/H22_Art/H22_Art_text/H22_Art_text.html",false,132],"미술창작":["씨마스","https://viewer.cmass.kr/html/ebook/25exh/high/art/H22_ArtCreation/H22_ArtCreation_text/H22_ArtCreation_text.html",false,132],"한국사1":["동아출판","https://ebook.dongapublishing.com/ebook/ecatalog5.asp?Dir=2393",false,174],"한국사2":["동아출판","https://ebook.dongapublishing.com/ebook/ecatalog5.asp?Dir=2394",false,170],"금융과경제생활":["씨마스","https://viewer.cmass.kr/html/ebook/25exh/high/society/H22_FinNEcoLife/H22_FinNEcoLife_text/H22_FinNEcoLife_text.html",false,212],"과학의역사와문화":["씨마스","https://viewer.cmass.kr/html/ebook/25exh/high/math_sci/H22_SciHistoryNCulure/H22_SciHistoryNCulure_text/H22_SciHistoryNCulure_text.html",false,204],"공통국어1":["동아출판","https://ebook.dongapublishing.com/ebook/ecatalog5.asp?Dir=2197",false,228],"공통국어2":["동아출판","https://ebook.dongapublishing.com/ebook/ecatalog5.asp?Dir=2198",false,212],"공통수학1":["동아출판","https://ebook.dongapublishing.com/ebook/ecatalog5.asp?Dir=2351",false,164],"공통수학2":["동아출판","https://ebook.dongapublishing.com/ebook/ecatalog5.asp?Dir=2354",false,164],"공통영어1":["동아출판","https://ebook.dongapublishing.com/ebook/ecatalog5.asp?Dir=2340",false,118],"공통영어2":["동아출판","https://ebook.dongapublishing.com/ebook/ecatalog5.asp?Dir=2343",false,120],"과학탐구실험1":["동아출판","https://ebook.dongapublishing.com/ebook/ecatalog5.asp?Dir=2231",false,80],"과학탐구실험2":["동아출판","https://ebook.dongapublishing.com/ebook/ecatalog5.asp?Dir=2232",false,76],"기하":["동아출판","https://ebook.dongapublishing.com/ebook/ecatalog5.asp?Dir=2359",false,188],"대수":["동아출판","https://ebook.dongapublishing.com/ebook/ecatalog5.asp?Dir=2361",false,204],"문학":["동아출판","https://ebook.dongapublishing.com/ebook/ecatalog5.asp?Dir=2334",false,336],"물리학":["동아출판","https://ebook.dongapublishing.com/ebook/ecatalog5.asp?Dir=2234",false,238],"물질과에너지":["동아출판","https://ebook.dongapublishing.com/ebook/ecatalog5.asp?Dir=2263",false,142],"미적분1":["동아출판","https://ebook.dongapublishing.com/ebook/ecatalog5.asp?Dir=2367",false,180],"미적분2":["동아출판","https://ebook.dongapublishing.com/ebook/ecatalog5.asp?Dir=2370",false,208],"사회와문화":["동아출판","https://ebook.dongapublishing.com/ebook/ecatalog5.asp?Dir=2375",false,200],"생명과학":["동아출판","https://ebook.dongapublishing.com/ebook/ecatalog5.asp?Dir=2240",false,258],"생물의유전":["동아출판","https://ebook.dongapublishing.com/ebook/ecatalog5.asp?Dir=2242",false,134],"세포와물질대사":["동아출판","https://ebook.dongapublishing.com/ebook/ecatalog5.asp?Dir=2243",false,142],"역학과에너지":["동아출판","https://ebook.dongapublishing.com/ebook/ecatalog5.asp?Dir=2237",false,142],"영어독해와작문":["동아출판","https://ebook.dongapublishing.com/ebook/ecatalog5.asp?Dir=2348",false,174],"영어1":["동아출판","https://ebook.dongapublishing.com/ebook/ecatalog5.asp?Dir=2344",false,168],"영어2":["동아출판","https://ebook.dongapublishing.com/ebook/ecatalog5.asp?Dir=2347",false,172],"전자기와양자":["동아출판","https://ebook.dongapublishing.com/ebook/ecatalog5.asp?Dir=2238",false,140],"지구과학":["동아출판","https://ebook.dongapublishing.com/ebook/ecatalog5.asp?Dir=2244",false,242],"지구시스템과학":["동아출판","https://ebook.dongapublishing.com/ebook/ecatalog5.asp?Dir=2247",false,140],"통합과학1":["동아출판","https://ebook.dongapublishing.com/ebook/ecatalog5.asp?Dir=2258",false,180],"통합과학2":["동아출판","https://ebook.dongapublishing.com/ebook/ecatalog5.asp?Dir=2260",false,168],"통합사회1":["동아출판","https://ebook.dongapublishing.com/ebook/ecatalog5.asp?Dir=2371",false,160],"행성우주과학":["동아출판","https://ebook.dongapublishing.com/ebook/ecatalog5.asp?Dir=2248",false,140],"화법과언어":["동아출판","https://ebook.dongapublishing.com/ebook/ecatalog5.asp?Dir=2337",false,232],"화학":["동아출판","https://ebook.dongapublishing.com/ebook/ecatalog5.asp?Dir=2262",false,222],"화학반응의세계":["동아출판","https://ebook.dongapublishing.com/ebook/ecatalog5.asp?Dir=2265",false,142],"확률과통계":["동아출판","https://ebook.dongapublishing.com/ebook/ecatalog5.asp?Dir=2364",false,164]}};
+const bookKey127=v=>v.normalize('NFKC').replace(/\s+/g,'').replace(/II$/,'2').replace(/I$/,'1');
+const bookMark127='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9.2 4.2 5.6 3.8 2 4.5v14c3.6-.7 7.2-.3 10 1.5 2.8-1.8 6.4-2.2 10-1.5v-14c-3.6-.7-7.2-.3-10 1.5ZM12 6v14"/></svg>';
+function bookResources127(course){
+ const entry=schoolYear123()-School123.site+1;
+ const edition=entry>=2025?editionBooks127['2022']:null;
+ return course.name.split('/').map(label=>({label:label.trim(),data:edition?.[bookKey127(label)]||null}));
+}
+function publisherLink127(link,icon=false){
+ const [publisher,href,partial]=link.data;
+ const node=make('a',icon?'book-action':'submit-btn',icon?'':link.label+' · '+publisher+(partial?' (일부 미리보기)':''));
+ node.href=href;node.target='_blank';node.rel='noopener noreferrer';node.referrerPolicy='no-referrer';
+ node.title=link.label+' 교과서 '+(partial?'일부 미리보기':'보기')+' · '+publisher+' (새 창)';
+ node.setAttribute('aria-label',node.title);if(icon)node.innerHTML=bookMark127;return node;
+}
+function bookCard127(c){
+ const card=make('div','course-card');
+ card.dataset.course=c.id;
+ const main=courseInfo(c),links=bookResources127(c),single=links.length===1&&links[0].data;
+ const right=make('div','course-right-info');
+ right.append(make('div','tag-select-type '+(c.req?'req':'elec'),c.req?'지정':'선택'),make('div','tag-credits',c.cred+'학점'));
+ const control=single?publisherLink127(links[0],true):make('button','book-action');
+ if(!single){
+  control.type='button';control.innerHTML=bookMark127;
+  if(!links.some(x=>x.data)){
+   control.disabled=true;control.title='공개본 미확인';
+   main.append(make('span','book-unavailable',c.name==='고시외 과목'?'교재명 미정':'공개본 미확인'));
+  }else{
+   control.title=c.name+' 교과서 선택';
+   control.onclick=()=>{
+    const box=$('bookChoice');box.replaceChildren(make('strong','',c.name+' 교과서'));
+    for(const link of links)box.append(link.data?publisherLink127(link):make('span','book-unavailable',link.label+' · 공개본 미확인'));
+    const cancel=make('button','submit-btn','닫기');cancel.type='button';cancel.onclick=()=>box.close();box.append(cancel);box.showModal();
+   };
+  }
+  control.setAttribute('aria-label',c.name+' '+control.title);
+ }
+ if(single&&single[2])main.append(make('span','book-unavailable','일부 미리보기'));
+ card.append(main,control,right);
+ return card;
+}
+let lastBooks127;
+function renderBooks127(){
+ if(lastBooks127===E)return;
+ if($('bookChoice').open)$('bookChoice').close();
+ const contents=[];
+ for(const sem of E.semesters){
+  const rows=E.courses.filter(c=>c.sem===sem.key);
+  if(!rows.length)continue;
+  const section=make('section','ai-semester-wrap'),grid=make('div','accordion-inner');
+  section.dataset.sem=sem.key;
+  for(const c of rows)grid.append(bookCard127(c));
+  section.append(make('h2','ai-semester-title',sem.title),grid);contents.push(section);
+ }
+ $('recommendList').replaceChildren(...contents);lastBooks127=E;
+}
+
 function courseCard(c,recommend,preview=false){
- const current=recommend?recommendationState():state,checked=current.courses.includes(c.id),fixed=c.req||(current.sciTrack&&c.sciReq),pinned=current.pinned.includes(c.id),card=make('div','course-card');
+ const current=recommend?recommendationState():state,checked=current.courses.includes(c.id),fixed=c.req||(current.sciTrack&&c.sciReq),pinned=recommendationState().pinned.includes(c.id),card=make('div','course-card');
  card.dataset.course=c.id;
  const termLocked=Boolean(E.isLocked?.(c.id));
  const decision=!preview&&(!checked||termLocked)?E.canToggle(current,c.id):null;
  const unavailable=!checked&&Boolean(decision&&!decision.ok);
  if(unavailable){card.classList.add('selection-unavailable');card.title=decision.reason;card.setAttribute('aria-disabled','true');}
  if(!preview){
-  const check=make('button','course-check custom-checkbox'+(checked?' checked':'')+(fixed?' disabled':''));check.type='button';check.setAttribute('aria-label',c.name+' '+(checked?'선택 해제':'선택'));check.setAttribute('aria-pressed',String(checked));check.setAttribute('aria-disabled',String(unavailable||termLocked||fixed||(recommend&&pinned)));
+  const check=make('button','course-check custom-checkbox'+(checked?' checked':'')+(fixed?' disabled':''));check.type='button';check.setAttribute('aria-label',c.name+' '+(checked?'선택 해제':'선택'));check.setAttribute('aria-pressed',String(checked));check.setAttribute('aria-disabled',String(unavailable||termLocked||fixed||(pinned&&checked)));
   const explainFixed=()=>c.req?c.name+'은 학교에서 지정한 필수 이수 과목이므로 선택을 취소할 수 없습니다. 과학 중점 신청 여부와 관계없이 이수해야 합니다.':c.name+'은 과학 중점 과정의 필수 과목입니다. 과학 중점 과정에서는 '+E.courses.filter(item=>item.sciReq).map(item=>item.name).join(' · ')+'을 모두 이수해야 하므로 선택을 취소할 수 없습니다. 일반 과정으로 변경하려면 과학 중점 신청 체크를 해제해 주세요.';
-  if(fixed||unavailable||(recommend&&pinned)){
+  if(fixed||unavailable||(pinned&&checked)){
    const reason=fixed?explainFixed():unavailable?decision.reason:'직접 고정한 과목입니다. 핀을 먼저 해제해 주세요.';
    check.title=SystemGuides.format(reason);check.setAttribute('aria-description',check.title);
   }
-  const toggle=()=>{if(fixed)return App.toast(explainFixed());if(recommend&&pinned)return App.toast('직접 고정한 과목입니다. 이 과목의 핀을 먼저 해제하면 선택을 취소할 수 있습니다.');const r=E.canToggle(current,c.id);r.ok?(recommend?draftSave(r.state):apply(r.state)):App.toast(r.reason);};check.onclick=e=>{e.stopPropagation();toggle();};card.onclick=toggle;card.append(check);
+  const toggle=()=>{if(fixed)return App.toast(explainFixed());if(pinned&&checked)return App.toast('직접 고정한 과목입니다. 이 과목의 핀을 먼저 해제하면 선택을 취소할 수 있습니다.');const r=E.canToggle(current,c.id);r.ok?(recommend?draftSave(r.state):apply(r.state)):App.toast(r.reason);};check.onclick=e=>{e.stopPropagation();toggle();};card.onclick=toggle;card.append(check);
  }
  const info=courseInfo(c);card.append(info);const right=make('div','course-right-info');right.append(make('div','tag-select-type '+(c.req?'req':'elec'),c.req?'지정':'선택'),make('div','tag-credits',c.cred+'학점'));card.append(right);
- if(recommend&&!preview){const pin=make('button','pin-box'+(pinned||fixed?' pinned':'')+(fixed?' locked':''));pin.type='button';pin.setAttribute('aria-disabled',String(fixed));pin.setAttribute('aria-label',c.name+' 고정');pin.setAttribute('aria-pressed',String(pinned||fixed));pin.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.222v6h1.556v-6H18v-2l-2-2z"/></svg>';pin.onclick=e=>{e.stopPropagation();if(fixed){App.toast(c.req?c.name+'은 학교 지정 필수 이수 과목이므로 고정을 해제할 수 없습니다.':c.name+'은 과학 중점 과정에서 반드시 이수하는 기초 과학 과목입니다. 과학 중점을 신청한 동안에는 고정을 해제할 수 없습니다.');return;}if(pinned){draftSave({...current,pinned:current.pinned.filter(x=>x!==c.id)});return;}let next=current;if(!checked){const r=E.canToggle(current,c.id);if(!r.ok)return App.toast(r.reason);next=r.state;}draftSave({...next,pinned:[...next.pinned,c.id]});};card.append(pin);}
+ if(!fixed&&!preview&&!recommend&&!termLocked){const pin=make('button','pin-box'+(pinned||fixed?' pinned':'')+(fixed?' locked':''));pin.type='button';pin.setAttribute('aria-disabled',String(fixed));pin.setAttribute('aria-label',c.name+' 고정');pin.setAttribute('aria-pressed',String(pinned||fixed));pin.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.222v6h1.556v-6H18v-2l-2-2z"/></svg>';pin.onclick=e=>{e.stopPropagation();if(fixed){App.toast(c.req?c.name+'은 학교 지정 필수 이수 과목이므로 고정을 해제할 수 없습니다.':c.name+'은 과학 중점 과정에서 반드시 이수하는 기초 과학 과목입니다. 과학 중점을 신청한 동안에는 고정을 해제할 수 없습니다.');return;}if(pinned){draftSave({...current,pinned:recommendationState().pinned.filter(x=>x!==c.id)});return;}let next=current;if(!checked){const r=E.canToggle(current,c.id);if(!r.ok)return App.toast(r.reason);next=r.state;}draftSave({...next,pinned:[...recommendationState().pinned,c.id]});if(!checked)apply(next);};card.append(pin);}
  return card;
 }
 function renderCourses(target,recommend,a=E.analyze(state)){
  const previous=new Map();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)for(const card of target.querySelectorAll('.course-card[data-course]')){const style=getComputedStyle(card);previous.set(card.dataset.course,{opacity:style.opacity,filter:style.filter,backgroundColor:style.backgroundColor});}
  const open=new Set([...target.querySelectorAll('.accordion.open')].map(x=>x.dataset.sem)),nodes=[];
  for(const sem of E.semesters){
-  if(recommend&&sem.limit===0)continue;
+  
   const section=make('div',recommend?'ai-semester-wrap':'accordion'+(open.has(sem.key)?' open':''));section.dataset.sem=sem.key;
   const title=make(recommend?'div':'button',recommend?'ai-semester-title':'accordion-header');if(!recommend)title.type='button';const text=make('span','',sem.title),complete=sem.key==='3-2'?[0,1,2].every(g=>a.groups[g]===E.program.limits['3-2:'+g]):a.counts[sem.key]===sem.limit;const circle=make('span','sem-circle '+(complete?'circle-green':'circle-red'),'●');circle.setAttribute('aria-label',complete?'선택 완료':'선택 미완료');const name=make('span');name.append(text,circle);title.append(name);
   const grid=make('div','accordion-inner');if(recommend)grid.style.paddingTop='0';
@@ -3455,7 +3622,7 @@ const declineKey=()=> 'gimpo_science_declined_'+uid;
 const trackOffer={timer:0,dialog:null,shown:{practice:'',draft:''},ready:true,ref:null};
 const fulfillsTrack=value=>E.analyze({...value,sciTrack:true}).valid;
 function currentTrackMode(){
- if($('nav-3').getAttribute('aria-selected')==='true')return 'draft';
+ 
  if($('nav-2').getAttribute('aria-selected')==='true')return 'practice';
  return null;
 }
@@ -3531,13 +3698,114 @@ window.addEventListener('storage',e=>{
 });
 $('pinResetBtn').onclick=async()=>{if(!recommendationState().pinned.length)return App.toast('이미 모두 초기화되었습니다.');if(await SiteConfirm('선택한 고정 핀을 모두 해제하시겠습니까?')){draftSave({...recommendationState(),pinned:[]});App.toast('고정 핀을 해제했습니다.');}};
 $('resetBtn').onclick=async()=>{
- const draft=$('nav-3').getAttribute('aria-selected')==='true',current=E.normalize(draft?recommendationState():state),next=E.normalize({});
- if(JSON.stringify(current)===JSON.stringify(next))return App.toast('이미 모두 초기화되었습니다.');
- const message=draft?'AI 추천에서 선택한 과목과 고정 핀을 초기화하시겠습니까?':'수강연습에서 선택한 선택과목이 지워집니다. 초기화하시겠습니까?';
+ const current=E.normalize(state),next=E.normalize({});
+ if(!recommendationState().pinned.length&&JSON.stringify(current)===JSON.stringify(next))return App.toast('이미 모두 초기화되었습니다.');
+ const message='수강연습에서 선택한 선택과목과 고정 핀이 지워집니다. 초기화하시겠습니까?';
  if(!await SiteConfirm(message))return;
- if(draft)draftSave(next);else{if(!recommendation){recommendation=E.normalize(state);App.cache.write(draftKey(),recommendation);}apply(next);}
+ draftSave(next);apply(next);
 };$('validateBtn').onclick=()=>{validation();$('validation').scrollIntoView({block:'nearest',behavior:'smooth'});};
-$('recommendForm').onsubmit=async e=>{e.preventDefault();const b=$('recommendBtn');CourseFeedback.gate(b,true,'과목 추천 조건을 확인하고 있습니다.');b.textContent='조건 확인 중';const base=JSON.stringify(recommendationState()),requestEpoch=epoch,requestOwner=uid;await new Promise(r=>requestAnimationFrame(()=>r()));try{if(requestEpoch!==epoch||requestOwner!==uid)return;const r=E.recommend(recommendationState(),$('career').value);if(base!==JSON.stringify(recommendationState()))return App.toast('선택이 변경되어 추천을 다시 실행해주세요.');if(!r.ok){SystemGuides.write($('recommendResult'),r.reason);App.toast(r.reason);return;}draftSave(r.state);apply(r.state);SystemGuides.write($('recommendResult'),r.reason);}catch(e){App.toast(App.error(e),false,true);}finally{CourseFeedback.gate(b,false,'');b.textContent='AI 추천 돌리기';}};
+// Resolve factual questions straight from this tab's current curriculum.
+// Longer counselling questions use the same site number on the AI server.
+function schoolAnswer127(text){
+ const q=text.normalize('NFKC').replace(/\s+/g,'').replace(/천문학/g,'천문 분야').replace(/미적분2/g,'미적분II').replace(/미적분1/g,'미적분I').replace(/[.?!？]/g,'');
+ const p=E.program;
+ if(q.length>75||/추천|어때|이유|어떻게|관련|진로|설명|학과|내가|내선택|비교|왜|차이|유리|장단점/.test(q))return null;
+ const label=School123.site+'학년용 과목표 기준';
+ const subjects=E.courses.filter(c=>q.includes(c.name.normalize('NFKC').replace(/\s+/g,'')));
+ if(subjects.length&&subjects.length<=5&&/(?:학점|등급|평가|지정|몇학기|언제|개설|어느학기)/.test(q)){
+  const rows=subjects.filter(c=>!subjects.some(other=>other.name.length>c.name.length&&other.name.includes(c.name)));
+  return label+'입니다.\n'+rows.map(c=>c.name+' · '+E.semesters.find(s=>s.key===c.sem)?.title+' '+(c.req?'지정':'선택')+' 과목으로 '+c.cred+'학점입니다. '+c.type+' · '+c.cat+' · '+c.grade).join('\n');
+ }
+ if(/과학중점/.test(q)&&/(?:요건|조건|기준|심화|필수|이수|몇|학점)/.test(q))return label+'으로 과학 중점은 '+E.courses.filter(c=>c.sciReq).map(c=>c.name).join('·')+'을 이수하고, 지정 심화 과목 중 '+p.advanced+'과목 이상, 수학·과학·정보 합계 '+p.msi+'학점 이상이 필요합니다. 수학 선택 '+p.math+'과목 이상은 권장 사항입니다.\n심화 과목은 '+[...new Set(E.courses.filter(c=>c.sciAdv).map(c=>c.name))].join(' · ')+'입니다.'+p.rules.map(r=>'\n'+(r.level==='warning'?'권장':'추가 조건')+' — '+r.label).join('');
+ if(/총교과학점|교과총학점|교과학점.*몇|국영수.*(?:제한|몇|최대)/.test(q))return label+'으로 총 교과 학점은 '+p.credits.total+'학점이고, 국어·영어·수학 합계는 '+p.credits.kys+'학점 이하입니다.';
+ const match=q.match(/([123])학년([12])학기/);
+ if(match&&/(?:선택|과목).*(?:몇|개수)|몇(?:개|과목)/.test(q)&&!subjects.length){
+  const sem=match[1]+'-'+match[2],counts=Object.entries(p.limits).filter(([k])=>k.split(':')[0]===sem).map(([,v])=>v);
+  return label+'으로 '+match[1]+'학년 '+match[2]+'학기의 선택 과목은 '+counts.reduce((a,b)=>a+b,0)+'개입니다.'+(counts.length>1?' 묶음별로 '+counts.join('개, ')+'개씩 선택합니다.':'')+' 지정 과목은 별도입니다.'+(E.isLocked&&match[1]!=='3'?' 2학년 사이트에서는 3학년 과목만 변경할 수 있습니다.':'');
+ }
+ return null;
+}
+function buildAnswer127(engine,value,prompt,options){
+ const locked=value.courses.filter(id=>engine.isLocked?.(id));
+ if(engine.isLocked&&['2-1','2-2'].some(k=>engine.analyze(value).counts[k]!==engine.program.limits[k]))return Promise.resolve({ok:false,reason:'기존 2학년 선택이 완료되어야 3학년 과목을 추천할 수 있습니다. 관리자에게 2학년 선택 내역 확인을 요청해 주세요.'});
+ const seed={...value,pinned:[...new Set([...value.pinned,...locked])]};
+ const data={courses:engine.courses,semesters:engine.semesters,program:engine.program,version:engine.version};
+ const fallback=()=>engine.recommend(value,prompt,options);
+ if(typeof Worker==='undefined'||typeof URL.createObjectURL!=='function')return Promise.resolve(fallback());
+ return new Promise((resolve,reject)=>{
+  let url,worker,timer,done=false;
+  const finish=(result,error)=>{if(done)return;done=true;clearTimeout(timer);worker?.terminate();if(url)URL.revokeObjectURL(url);if(error)reject(error);else resolve(result);};
+  const fail=()=>{try{finish(fallback());}catch(e){finish(null,e);}};
+  try{
+   const source=[checkBlock123,runBlocks123,defaultProgram123,engine.plannerFactory].map(fn=>fn.toString()).join('\n')+
+    '\nself.onmessage=({data:d})=>{const result=create(d.data).recommend(d.seed,d.prompt,d.options);postMessage(result)};';
+   url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));worker=new Worker(url);
+   worker.onmessage=event=>finish(event.data);
+   worker.onerror=e=>{e.preventDefault();fail();};
+   timer=setTimeout(()=>finish({ok:false,reason:'계산이 길어져 중단했습니다. 과목을 몇 개 고정하거나 조건을 줄여 주세요.'}),12000);
+   worker.postMessage({data,seed,prompt,options});
+  }catch{fail();}
+ });
+}
+let recommending127=false;
+$('resetRecommendPins').onclick=()=>$('pinResetBtn').click();
+$('recommendForm').onsubmit=async e=>{
+ e.preventDefault();
+ if(recommending127)return;
+ const b=$('recommendBtn'),box=$('recommendResult'),prompt=$('career').value.trim(),exclude=$('excludeCurrent').checked;
+ const owner=uid,ver=epoch,engine=E,previous=E.normalize(state),oldDraft=recommendationState(),baseline=JSON.stringify([state,oldDraft]);
+ const stale=()=>owner!==uid||ver!==epoch||engine!==E||baseline!==JSON.stringify([state,recommendationState()])||prompt!==$('career').value.trim()||exclude!==$('excludeCurrent').checked;
+ const selected=E.courses.filter(c=>state.courses.includes(c.id)&&!c.req&&!E.isLocked?.(c.id)&&!(state.sciTrack&&c.sciReq)).map(c=>c.id);
+ const pins=oldDraft.pinned.filter(id=>!E.isLocked?.(id));
+ const options={excluded:exclude?selected.filter(id=>!pins.includes(id)):[]};
+ const base={...previous,pinned:[...new Set([...pins,...(exclude?[]:selected)])]};
+ recommending127=true;b.disabled=true;b.textContent='추천 중…';box.textContent='학기별 과목과 이수 조건을 확인하고 있습니다.';
+ let usedGPT=false;
+ try{
+  if(user&&!App.offline&&!App.demo&&!App.studioPreview&&prompt.length>=14){
+   try{
+    const reply=await freeAI.ask({mode:'recommend',site:School123.site,exclude,messages:[{role:'user',text:prompt}],courses:previous.courses,sciTrack:previous.sciTrack},user);
+    const hints=JSON.parse(reply.text);
+    if(Array.isArray(hints.prefer)){options.prefer=hints.prefer;options.avoid=hints.avoid;usedGPT=true;}
+   }catch{/* Local matching and course validation remain available during quota or network failures. */}
+  }
+  if(stale()){if(owner===uid&&ver===epoch)box.textContent='과목표나 입력 조건이 바뀌었습니다. 다시 추천해 주세요.';return;}
+  const result=await buildAnswer127(engine,base,prompt,options);
+  if(stale()){if(owner===uid&&ver===epoch)box.textContent='과목표나 입력 조건이 바뀌었습니다. 다시 추천해 주세요.';return;}
+  if(!result.ok){box.textContent=(exclude?'현재 선택을 제외한 조건으로는 추천을 완성하지 못했습니다. ':'')+result.reason;return;}
+  const next=E.normalize({...result.state,pinned:previous.pinned.filter(id=>result.state.courses.includes(id))});
+  if(!E.analyze(next).valid||base.pinned.some(id=>!next.courses.includes(id))||options.excluded.some(id=>next.courses.includes(id))){
+   box.textContent='최신 이수 조건과 일치하지 않아 기존 선택을 유지했습니다.';return;
+  }
+  const added=E.courses.filter(c=>next.courses.includes(c.id)&&!previous.courses.includes(c.id)&&!c.req);
+  if(!added.length){box.textContent='현재 구성이 이미 조건을 충족합니다. 다른 과목을 원하면 제외 옵션을 선택해 주세요.';return;}
+  draftSave({...next,pinned:pins});apply(next);
+  const newState=JSON.stringify(state),undo=make('button','','이전 선택으로 되돌리기');undo.type='button';
+  undo.onclick=()=>{if(owner===uid&&ver===epoch&&engine===E&&JSON.stringify(state)===newState){draftSave(oldDraft);apply(previous);}};
+  const names=added.map(c=>c.name);
+  box.replaceChildren(make('span','',(usedGPT?'AI 분석과 학교 조건 검사':'기기 내 추천과 학교 조건 검사')+'를 마쳤습니다. '+names.slice(0,4).join(' · ')+(names.length>4?' 외 '+(names.length-4)+'개':'')+' 과목을 선택했습니다.'),undo);
+ }catch(err){if(owner===uid&&ver===epoch)box.textContent='추천을 완료하지 못했습니다. 입력 조건을 확인하고 다시 시도해 주세요.';}
+ finally{recommending127=false;b.disabled=false;b.textContent='AI 추천 돌리기';}
+};
+async function localGuidance127(question,err){
+ if(!['ai/busy','ai/timeout','ai/unavailable'].includes(err.code))throw err;
+ const note='현재 GPT 요청이 많아 '+School123.site+'학년 과목표를 바탕으로 기기에서 확인했습니다.\n';
+ const q=question.normalize('NFKC').replace(/\s+/g,'');
+ const selected=E.analyze(state);
+ if(/내(?:가|과목|신청|선택)|조건충족|검사|제출|검토/.test(q)){
+  return {offline:true,text:note+'현재 총 '+selected.totals.total+'학점입니다. '+(selected.valid?'모의 제출의 필수 조건을 충족합니다.':selected.errors.join('\n'))};
+ }
+ if(/추천|학과|진로|전공|무슨과목|어떤과목|뭘골|뭐골|선택과목/.test(q)){
+  const result=await buildAnswer127(E,{...state,pinned:recommendationState().pinned},question,{});
+  if(!result.ok)return {offline:true,text:note+result.reason};
+  const items=E.courses.filter(c=>!c.req&&!E.isLocked?.(c.id)&&result.state.courses.includes(c.id));
+  return {offline:true,text:note+'이수 조건에 맞는 조합의 한 예입니다. 실제 선택은 그대로 유지했습니다.\n'+E.semesters.map(s=>{const rows=items.filter(c=>c.sem===s.key);return rows.length?s.title+'  '+rows.map(c=>c.name).join(' · '):''}).filter(Boolean).join('\n')};
+ }
+ const matches=E.courses.filter(c=>q.includes(c.name.normalize('NFKC').replace(/\s+/g,'')));
+ if(matches.length>0)return {offline:true,text:note+matches.map(c=>[c.name,E.semesters.find(s=>s.key===c.sem).title,c.req?'지정':'선택',c.cat,c.cred+'학점',c.grade].join(' · ')).join('\n')+'\n과목 안내에서 해당 교과서의 공개 범위도 확인할 수 있습니다.'};
+ throw err;
+}
+
 const slotIcons={preview:'<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',rename:'<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>',remove:'<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/>'};
 const peerSlotKey=owner=>'gimpo_v2_grade2_slots_'+owner;
 function peerSlots(value){return Object.fromEntries(Object.entries(value||{}).map(([id,slot])=>[id,{...slot,source119:'secundus'}]));}
@@ -3666,16 +3934,16 @@ function installSlotReorder(board){
   board.querySelector('[data-slot-key="'+CSS.escape(box.dataset.slotKey)+'"]')?.focus();
  });
 }
-for(const board of [$('slots'),$('aiSlots')])installSlotReorder(board);
-function renderSlots(){if(slotDragActive())return;for(const target of [$('slots'),$('aiSlots')]){target.replaceChildren();for(const slot of slotSequence()){const box=make('div','save-slot');box.dataset.slotKey=slotKey(slot);box.tabIndex=0;box.title='길게 눌러 순서를 변경할 수 있습니다.';box.setAttribute('aria-label',slot.name+' 과목 구성');box.setAttribute('aria-description','길게 누른 뒤 드래그하거나 Alt와 방향키로 이동하세요.');box.append(make('div','save-slot-name',slot.name+(slot.source119==='secundus'?' · 2학년 사이트':'')));const actions=make('div','save-slot-actions');const add=(label,fn,icon)=>{const b=make('button',icon?'icon-btn':'load-btn',icon?undefined:label);b.type='button';b.title=label;b.setAttribute('aria-label',label);if(icon)b.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+slotIcons[icon]+'</svg>';b.onclick=()=>Promise.resolve(fn()).catch(e=>App.toast(App.error(e),false,true));actions.append(b);};
+for(const board of [$('slots')])installSlotReorder(board);
+function renderSlots(){if(slotDragActive())return;for(const target of [$('slots')]){target.replaceChildren();for(const slot of slotSequence()){const box=make('div','save-slot');box.dataset.slotKey=slotKey(slot);box.tabIndex=0;box.title='길게 눌러 순서를 변경할 수 있습니다.';box.setAttribute('aria-label',slot.name+' 과목 구성');box.setAttribute('aria-description','길게 누른 뒤 드래그하거나 Alt와 방향키로 이동하세요.');box.append(make('div','save-slot-name',slot.name+(slot.source119==='secundus'?' · 2학년 사이트':'')));const actions=make('div','save-slot-actions');const add=(label,fn,icon)=>{const b=make('button',icon?'icon-btn':'load-btn',icon?undefined:label);b.type='button';b.title=label;b.setAttribute('aria-label',label);if(icon)b.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+slotIcons[icon]+'</svg>';b.onclick=()=>Promise.resolve(fn()).catch(e=>App.toast(App.error(e),false,true));actions.append(b);};
  add('미리보기',()=>{const nodes=[];for(const sem of E.semesters.filter(s=>s.limit)){nodes.push(make('h3','',sem.title));E.courses.filter(c=>c.sem===sem.key&&slot.courses?.includes(c.id)&&!c.req).forEach(c=>nodes.push(courseCard(c,false,true)));}$('previewContent').replaceChildren(...nodes);$('previewDialog').showModal();},'preview');
  if(slot.source119!=='secundus')add('이름 변경',async()=>{const input=prompt('새 구성 이름',slot.name);if(input===null)return;const name=input.trim();if(!name)return App.toast('저장 구성의 이름을 입력해 주세요.');if(name.length>40)return App.toast('이름은 40자 이하로 입력해주세요.');await saveSlot({...slot,name});},'rename');
  if(slot.source119!=='secundus')add('삭제',async()=>{if(!await SiteConfirm('저장 구성을 삭제하시겠습니까?'))return;const owner=uid,ver=epoch;if(user)await App.db.ref('v2/slots/'+owner+'/'+slot.id).remove();if(ver!==epoch||owner!==uid)return;delete slots[slot.id];App.cache.write('gimpo_v2_slots_'+owner,slots);renderSlots();},'remove');
- add('불러오기',async()=>{if(await SiteConfirm('현재 선택을 이 구성으로 바꿀까요?')){if(target.id==='aiSlots')draftSave(slot);else{apply(slot);validation();}}});box.append(actions);target.append(box);}}}
+ add('불러오기',async()=>{if(await SiteConfirm('현재 선택을 이 구성으로 바꿀까요?')){apply(slot);validation();}});box.append(actions);target.append(box);}}}
 
 async function saveSlot(slot){const owner=uid;if(user&&[...slot.courses,...slot.pinned||[]].some(id=>id.startsWith('x_')))await School123.call('studio123Store',{kind:'slots',data:slot});else if(user)await App.db.ref(`v2/slots/${owner}/${slot.id}`).set(slot);if(owner!==uid)return;slots[slot.id]=slot;App.cache.write('gimpo_v2_slots_'+uid,slots);renderSlots();App.toast('구성을 저장했습니다.');}
-document.querySelectorAll('.saveSlot').forEach(b=>b.onclick=async()=>{if(Object.keys(slots).length>=30)return App.toast('저장 구성은 최대 30개입니다.');const input=prompt('저장할 구성 이름 (40자 이하)');if(input===null)return;const name=input.trim();if(!name)return App.toast('저장 구성의 이름을 입력해 주세요.');if(name.length>40)return App.toast('이름은 40자 이하로 입력해주세요.');try{await saveSlot({id:crypto.randomUUID(),name,...(b.closest('#panel-3')?recommendationState():state)});}catch(e){App.toast(App.error(e),false,true);}});
-document.querySelectorAll('.printBtn').forEach(b=>b.onclick=()=>Course119.printSelection(E,b.closest('#panel-3')?recommendationState():state,currentName()));
+document.querySelectorAll('.saveSlot').forEach(b=>b.onclick=async()=>{if(Object.keys(slots).length>=30)return App.toast('저장 구성은 최대 30개입니다.');const input=prompt('저장할 구성 이름 (40자 이하)');if(input===null)return;const name=input.trim();if(!name)return App.toast('저장 구성의 이름을 입력해 주세요.');if(name.length>40)return App.toast('이름은 40자 이하로 입력해주세요.');try{await saveSlot({id:crypto.randomUUID(),name,...(state)});}catch(e){App.toast(App.error(e),false,true);}});
+document.querySelectorAll('.printBtn').forEach(b=>b.onclick=()=>Course119.printSelection(E,state,currentName()));
 function appendMessage(target,m,{scroll=true,id}={}){
  const time=Number(m.timestamp)||Date.now(),date=new Date(time).toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
  if(target.lastElementChild?.dataset.date!==date){const separator=make('div','date-separator');separator.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>';separator.append(document.createTextNode(date));target.append(separator);}
@@ -3739,7 +4007,7 @@ $('aiForm').onsubmit=async event=>{
  if(aiBusy)return App.toast('AI 답변을 받고 있습니다. 답변이 끝나면 다음 질문을 보낼 수 있습니다.');
  const text=$('aiInput').value.trim();
  if(!text)return App.toast('보낼 질문을 입력해 주세요.');
- const easteregg=GimpoFreeAI.localAnswer(text);
+ const questionPlan=E,easteregg=GimpoFreeAI.localAnswer(text)||schoolAnswer127(text);
  if(!easteregg&&!user)return App.toast('AI 상담은 로그인 연결 후 이용할 수 있습니다.');
  if(!easteregg)aiProbeVersion++;
  const owner=uid,ver=epoch,requestUser=user,question={role:'user',text,timestamp:Date.now()};
@@ -3747,10 +4015,11 @@ $('aiForm').onsubmit=async event=>{
  const pending=appendMessage($('aiMessages'),{role:'assistant',text:'답변을 준비하고 있습니다…'});
  try{
   const response=easteregg?{text:easteregg}:await freeAI.ask({
-   messages:GimpoFreeAI.makeMessages(history,text),courses:state.courses,sciTrack:state.sciTrack
-  },requestUser);
+   site:School123.site,messages:GimpoFreeAI.makeMessages(history,text),courses:state.courses,sciTrack:state.sciTrack
+  },requestUser).catch(error=>localGuidance127(text,error));
   if(ver!==epoch)return;
-  if(!easteregg)aiAvailability='ready';
+  if(questionPlan!==E)return App.toast('과목표가 바뀌었습니다. 최신 기준으로 다시 질문해 주세요.');
+  if(!easteregg&&!response.offline)aiAvailability='ready';
   const answer={role:'assistant',text:String(response.text).replace(/과학중점/g,'과학 중점'),timestamp:Date.now()};
   const sessionEntries=[question,answer].map(message=>({message,serverKey:null}));
   aiSessionMessages=[...aiSessionMessages,...sessionEntries].slice(-100);
@@ -3864,7 +4133,7 @@ $('profileForm').onsubmit=async e=>{
 async function authAction(fn){CourseFeedback.gate($('authSubmit'),true,'로그인 요청을 처리하고 있습니다. 잠시만 기다려 주세요.');CourseFeedback.gate($('googleBtn'),true,'로그인 요청을 처리하고 있습니다. 잠시만 기다려 주세요.');SystemGuides.write($('authError'),'');try{await fn();$('password').value='';$('authDialog').close();}catch(e){SystemGuides.write($('authError'),App.error(e),true);}finally{CourseFeedback.gate($('authSubmit'),false,'로그인 요청을 처리하고 있습니다. 잠시만 기다려 주세요.');CourseFeedback.gate($('googleBtn'),false,'로그인 요청을 처리하고 있습니다. 잠시만 기다려 주세요.');}}
 $('authForm').onsubmit=e=>{e.preventDefault();if($('authSubmit').dataset.blockedReason)return App.toast($('authSubmit').dataset.blockedReason);if(!App.auth)return App.toast('로그인하려면 서버에 연결해야 합니다.');authAction(()=>signup?App.auth.createUserWithEmailAndPassword($('email').value.trim(),$('password').value).then(credential=>App.captureRegistration120(credential)):App.signInEmail($('email').value,$('password').value));};$('googleBtn').onclick=()=>authAction(()=>App.signInGoogle());$('signupToggle').onclick=()=>{signup=!signup;$('authTitle').textContent=signup?'회원가입':'로그인';$('authSubmit').textContent=signup?'가입하기':'로그인';$('signupToggle').textContent=signup?'로그인으로 돌아가기':'새 계정 만들기';$('password').autocomplete=signup?'new-password':'current-password';};$('resetPassword').onclick=async()=>{try{if(!$('email').value)return App.toast('이메일을 입력해주세요.');await App.auth.sendPasswordResetEmail($('email').value.trim());App.toast('비밀번호 재설정 이메일을 요청했습니다. 스팸함도 확인해주세요.');}catch(e){App.toast(App.error(e),false,true);}};
 
-function resetAccount(next){School123.profile(null);missing123=null;if(slotGesture)slotGesture.abort();globalThis.InquiryPreview?.close();pendingChange=null;profileBusy=false;profileReady=false;inquiryScroll.reset();inquiryLoaded=false;inquiryKeys.clear();galleryMessages121=[];connectionIssues.clear();renderConnectionIssues();if(serverDialog.open)serverDialog.close();epoch++;saveGeneration++;presenceGeneration++;saving=false;readyForSave=false;for(const id of ['aiInput','inquiryInput','studentName','password'])$(id).value='';$('classNum').value='1';$('studentNum').value='1';$('previewContent').replaceChildren();for(const id of ['profileDialog','previewDialog','authDialog']){if($(id).open)$(id).close();}unsub.forEach(f=>f());unsub=[];if(presence){presence.remove().catch(()=>{});presence=null;}App.releaseImages($('inquiryMessages'));clearTimeout(saveTimer);user=next;uid=next?.uid||'device';profile=App.cache.read('gimpo_v2_profile_'+uid,{})||{};history=[];selectedFiles=[];slots=App.cache.read('gimpo_v2_slots_'+uid,{})||{};sharedSlots=peerSlots(App.cache.read(peerSlotKey(uid),{}));const saved=App.cache.read(stateKey(uid),{});state=loadSelection123(saved.state||{});const cachedDraft=App.cache.read(draftKey());recommendation=cachedDraft?E.normalize(cachedDraft):null;dirty=Boolean(saved.dirty);revision=Number(saved.revision)||0;conflict=false;render();renderSlots();renderHistory();renderFiles();renderInquiryWelcome($('inquiryMessages'));$('profileLabel').textContent=next?currentName():'기기 내 연습';$('authBtn').textContent=App.isMember(next)?'로그아웃':'로그인';$('profileBtn').hidden=!next;$('dashboardBanner').hidden=false;const account=$('accountIdentity');account.hidden=!next?.email;account.textContent=next?.email?'계정: '+next.email:'';account.title=account.textContent;scheduleAccountLayout();SystemGuides.write($('saveStatus'),dirty?'기기 변경 불러옴':'기기 저장');}
+function resetAccount(next){$('career').value='';$('excludeCurrent').checked=false;$('recommendResult').replaceChildren();School123.profile(null);missing123=null;if(slotGesture)slotGesture.abort();globalThis.InquiryPreview?.close();pendingChange=null;profileBusy=false;profileReady=false;inquiryScroll.reset();inquiryLoaded=false;inquiryKeys.clear();galleryMessages121=[];connectionIssues.clear();renderConnectionIssues();if(serverDialog.open)serverDialog.close();epoch++;saveGeneration++;presenceGeneration++;saving=false;readyForSave=false;for(const id of ['aiInput','inquiryInput','studentName','password'])$(id).value='';$('classNum').value='1';$('studentNum').value='1';$('previewContent').replaceChildren();for(const id of ['profileDialog','previewDialog','authDialog']){if($(id).open)$(id).close();}unsub.forEach(f=>f());unsub=[];if(presence){presence.remove().catch(()=>{});presence=null;}App.releaseImages($('inquiryMessages'));clearTimeout(saveTimer);user=next;uid=next?.uid||'device';profile=App.cache.read('gimpo_v2_profile_'+uid,{})||{};history=[];selectedFiles=[];slots=App.cache.read('gimpo_v2_slots_'+uid,{})||{};sharedSlots=peerSlots(App.cache.read(peerSlotKey(uid),{}));const saved=App.cache.read(stateKey(uid),{});state=loadSelection123(saved.state||{});const cachedDraft=App.cache.read(draftKey());recommendation=cachedDraft?E.normalize(cachedDraft):null;dirty=Boolean(saved.dirty);revision=Number(saved.revision)||0;conflict=false;render();renderSlots();renderHistory();renderFiles();renderInquiryWelcome($('inquiryMessages'));$('profileLabel').textContent=next?currentName():'기기 내 연습';$('authBtn').textContent=App.isMember(next)?'로그아웃':'로그인';$('profileBtn').hidden=!next;$('dashboardBanner').hidden=false;const account=$('accountIdentity');account.hidden=!next?.email;account.textContent=next?.email?'계정: '+next.email:'';account.title=account.textContent;scheduleAccountLayout();SystemGuides.write($('saveStatus'),dirty?'기기 변경 불러옴':'기기 저장');}
 async function connect(next,{retry=false}={}){
  profileReady=false;
  if(!retry||user?.uid!==next?.uid)aiSessionMessages=[];
