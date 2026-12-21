@@ -1527,6 +1527,9 @@ function create({auth,endpoint,site,primaryURL='https://gimpo-monitoring-default
      if(ws!==socket)return;if(event.data==='pong')return;
      let message;try{message=JSON.parse(event.data);}catch{return;}
      if(message.id&&pending.has(message.id)){const entry=pending.get(message.id);pending.delete(message.id);clearTimeout(entry.timer);message.ok?entry.resolve(message):entry.reject(fault(message.error?.code||'unavailable',message.error?.message));}
+     else if(message.type==='chat132'&&ready&&user?.uid===auth.currentUser?.uid&&message.value?.message?.text){
+      events.dispatchEvent(new CustomEvent('chat132',{detail:message.value}));
+     }
      else if(message.type==='statistics'){for(const listener of statisticsListeners)listener.success(message.value);}
      else if(message.type==='presence'){counts=message.counts;deliverPresence();}
      else if(message.type==='change')refreshWhere(ref=>ref.store==='secondary'&&(ref.path===message.path||ref.path.startsWith(message.path+'/')));
@@ -1540,6 +1543,20 @@ function create({auth,endpoint,site,primaryURL='https://gimpo-monitoring-default
    ready=true;user=owner;retries=0;info();const reconnect126=connected126;connected126=true;if(reconnect126&&statisticsListeners.size)sendRaw({type:'statisticsGet',token}).then(r=>{for(const l of statisticsListeners)l.success(r.value);}).catch(e=>{for(const l of statisticsListeners)l.failure?.(e);});if(reconnect126)refreshWhere(ref=>!ref.path.startsWith('.info/'));else for(const entry of watchers){if(!entry.busy&&entry.hash===undefined&&!entry.ref.path.startsWith('.info/'))refresh(entry);}
   })();connecting=task;
   try{await task;}catch(error){scheduleReconnect();throw error;}finally{if(connecting===task)connecting=null;}
+ }
+ // Text uses the existing authenticated socket. An interrupted reply can
+ // safely use HTTP with the same ID. Never retry across account changes.
+ async function sendChat132(action,data,token,account){
+  const scoped=action==='studio123Send',p=scoped?data:data.payload;
+  if(!ready||user?.uid!==account||!p?.text||p.images?.length||(!scoped&&action!=='inquirySend'))return null;
+  const epoch=generation;
+  try{
+   const {value}=await sendRaw({type:'chat132',action,token,uid:data.uid,help:scoped&&data.help===true,messageId:data.messageId,text:p.text});
+   if(value&&(scoped?value.id:value.messageId)===data.messageId)return value;
+  }catch(e){
+   if(epoch!==generation||auth.currentUser?.uid!==account)throw fault('account-changed');
+  }
+  return null;
  }
  async function rpc(message){await connect();const owner=auth.currentUser,epoch=generation,token=await owner.getIdToken();if(epoch!==generation||owner.uid!==auth.currentUser?.uid)throw fault('account-changed');return sendRaw({...message,token});}
  async function rest(ref,method='GET',value,etag){
@@ -1624,7 +1641,7 @@ function create({auth,endpoint,site,primaryURL='https://gimpo-monitoring-default
  // Reconcile changes made outside these pages (for example, approval from an email).
  const reconcile=setInterval(()=>{if(events.document?.visibilityState!=='hidden')refreshWhere(ref=>ref.store==='primary'&&!ref.path.startsWith('.info/'));},60000);
  const wake=()=>{connect().then(()=>refreshWhere(ref=>!ref.path.startsWith('.info/'))).catch(()=>{});};events.addEventListener('online',wake);events.addEventListener('focus',wake);
- return{primary,secondary,notify,connect,presence,entry126,syncBaseline:()=>rpc({type:'syncBaseline'}),publishSelection:()=>rpc({type:'statisticsPublish'}),watchStatistics(success,failure){const listener={success,failure};statisticsListeners.add(listener);rpc({type:'statisticsGet'}).then(r=>{if(statisticsListeners.has(listener))success(r.value);}).catch(error=>{if(statisticsListeners.has(listener))failure?.(error);});return()=>statisticsListeners.delete(listener);},close(){disposed=true;generation++;stopAuth();clearInterval(heartbeat);clearInterval(reconcile);clearTimeout(retryTimer);events.removeEventListener('online',wake);events.removeEventListener('focus',wake);const old=socket;socket=null;old?.close();watchers.clear();presenceListeners.clear();statisticsListeners.clear();rejectPending(fault('closed'));}};
+ return{primary,secondary,notify,connect,presence,entry126,sendChat132,syncBaseline:()=>rpc({type:'syncBaseline'}),publishSelection:()=>rpc({type:'statisticsPublish'}),watchStatistics(success,failure){const listener={success,failure};statisticsListeners.add(listener);rpc({type:'statisticsGet'}).then(r=>{if(statisticsListeners.has(listener))success(r.value);}).catch(error=>{if(statisticsListeners.has(listener))failure?.(error);});return()=>statisticsListeners.delete(listener);},close(){disposed=true;generation++;stopAuth();clearInterval(heartbeat);clearInterval(reconcile);clearTimeout(retryTimer);events.removeEventListener('online',wake);events.removeEventListener('focus',wake);const old=socket;socket=null;old?.close();watchers.clear();presenceListeners.clear();statisticsListeners.clear();rejectPending(fault('closed'));}};
 }
 let lastTime=0,lastRandom=[];
 function pushKey(){const chars='-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz';let time=Date.now(),same=time===lastTime;lastTime=time;const out=Array(8);for(let i=7;i>=0;i--){out[i]=chars[time%64];time=Math.floor(time/64);}if(!same)lastRandom=Array.from(crypto.getRandomValues(new Uint8Array(12)),v=>v%64);else{let i=11;for(;i>=0&&lastRandom[i]===63;i--)lastRandom[i]=0;if(i>=0)lastRandom[i]++;}return out.join('')+lastRandom.map(i=>chars[i]).join('');}
@@ -1780,9 +1797,16 @@ const endpoint='https://script.google.com/macros/s/AKfycbzHSzopZm8oQcPGqSmteuCJK
 root.InquiryTransport={async call(action,data={}){
  const user=root.App?.auth?.currentUser;if(!user)throw Error('로그인 후 이용해주세요.');
  const token=await user.getIdToken();if(root.App.auth.currentUser?.uid!==user.uid)throw Error('로그인 계정이 변경되었습니다.');
+ const received=action==='inquirySend'?await root.App.cloud?.sendChat132?.(action,data,token,user.uid):null;
+ if(root.App.auth.currentUser?.uid!==user.uid)throw Error('로그인 계정이 변경되었습니다.');
+ let result;
+ if(received)result={ok:true,result:received};
+ else{
  const response=await fetch(endpoint,{method:'POST',mode:'cors',credentials:'omit',redirect:'follow',referrerPolicy:'no-referrer',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action,idToken:token,...data}),signal:AbortSignal.timeout(90000)});
  if(!response.ok)throw Error('전송 서버에 연결하지 못했습니다. 첨부와 입력 내용은 유지됩니다.');
- const result=await response.json();if(root.App.auth.currentUser?.uid!==user.uid)throw Error('로그인 계정이 변경되었습니다.');
+ result=await response.json();
+ }
+ if(root.App.auth.currentUser?.uid!==user.uid)throw Error('로그인 계정이 변경되었습니다.');
  if(result.ok!==true)throw Error(result.message||({'invalid-auth':'로그인을 다시 확인해주세요.','invalid-file':'첨부 파일의 형식이나 용량을 확인해주세요.','inquiry-conflict':'같은 전송 번호에 다른 내용이 있습니다.','inquiry-forbidden':'이 대화에 접근할 권한이 없습니다.','studio-busy':'다른 저장 작업이 진행 중입니다. 잠시 후 다시 전송해주세요.'}[result.code])||'전송하지 못했습니다. 입력 내용은 유지되므로 다시 시도해주세요.');
   root.App.cloud?.notify(data.uid||user.uid);
  return result.result;
@@ -4098,6 +4122,19 @@ function renderInquiries(snapshot){
  },{initial:!inquiryLoaded,incomingIds});
  inquiryKeys=new Set(entries.map(([id])=>id));inquiryLoaded=true;
 }
+// The stored message can reach this open thread before its ordinary DB refresh.
+window.addEventListener('chat132',({detail:r})=>{
+ if(!r||r.help||r.uid!==uid||!user||user.uid!==uid||inquiryKeys.has(r.id)||!r.message?.text)return;
+ const {id,message}=r;
+ inquiryKeys.add(id);
+ galleryMessages121.push([id,message]);
+ const box=$('inquiryMessages');
+ inquiryScroll.update(()=>{
+  for(const row of box.querySelectorAll('[data-pending-id]'))row.remove();
+  appendMessage(box,message,{scroll:false,id});
+  inquiryText131.paint();
+ },{incomingIds:message.role==='user'?[]:[id]});
+});
 let aiAvailability='checking',aiProbeVersion=0,aiSessionMessages=[];
 function updateAIWelcome(bubble){
  const description=aiAvailability==='ready'
