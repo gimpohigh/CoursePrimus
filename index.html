@@ -189,7 +189,7 @@
         .custom-checkbox.checked { background-color: var(--primary-dark); border-color: var(--primary-dark); }
         .custom-checkbox.checked::after { content: ''; width: 5px; height: 9px; border: solid #FFFFFF; border-width: 0 2px 2px 0; transform: rotate(45deg); margin-bottom: 2px; }
         .custom-checkbox.disabled { background-color: var(--light-gray-box); border-color: var(--border-color); }
-        .custom-checkbox.disabled.checked { background-color: var(--text-light-gray); border-color: var(--text-light-gray); }
+        .custom-checkbox.disabled.checked, .course-check.checked[aria-disabled="true"] { background-color: #bfc8d3; border-color: #bfc8d3; }
 
         .pin-box { position: absolute; top: 0; right: 0; transform: translate(50%, -50%); width: 22px; height: 22px; background: var(--box-bg); border: 2px solid var(--border-color); border-radius: 4px; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 5; transition: all 0.2s; }
         .pin-box.pinned { border-color: var(--text-light-gray); background-color: var(--light-gray-box); }
