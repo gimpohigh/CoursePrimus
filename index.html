@@ -1081,7 +1081,7 @@ const CourseScreenSettings = (() => {
  #inquiryMessages .teacher123 .staff123{color:#d7f6ff}
  </style><script>
 window.School123=(()=>{
- let limits={g1:12,g2:12},key='',profileGrade=0;
+ let limits={g1:10,g2:10},key='',profileGrade=0;
  const site=document.documentElement.dataset.courseSite==='secundus'?2:1;
  async function call(action,data={},user=App.auth.currentUser){
   if(!user)throw Error('먼저 로그인해 주세요.');
@@ -1096,7 +1096,7 @@ window.School123=(()=>{
  function classes(grade,preferred){
   profileGrade=Number(grade)||site;
   const el=document.getElementById('classNum');if(!el)return;
-  const n=limits['g'+profileGrade]||12,prev=Number(preferred||el.value||1);
+  const n=limits['g'+profileGrade]||10,prev=Number(preferred||el.value||1);
   if(el.options.length!==n||key!==profileGrade+':'+n){
    el.replaceChildren(...Array.from({length:n},(_,i)=>new Option((i+1)+'반',i+1)));key=profileGrade+':'+n;
   }
@@ -1105,7 +1105,7 @@ window.School123=(()=>{
  let latest=null,listener=null;
  function profile(value){latest=value;if(listener)listener(latest);}
  function onProfile(fn){listener=fn;if(latest&&latest.uid===App.auth.currentUser?.uid)fn(latest);}
- return {site,classes,call,profile,onProfile,configure(record){limits=record?.classLimits||{g1:12,g2:12};classes(profileGrade||site);}};
+ return {site,classes,call,profile,onProfile,configure(record){limits=record?.classLimits||{g1:10,g2:10};classes(profileGrade||site);}};
 })();
 
 </script><style>
