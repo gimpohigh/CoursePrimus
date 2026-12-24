@@ -191,11 +191,6 @@
         .custom-checkbox.disabled { background-color: var(--light-gray-box); border-color: var(--border-color); }
         .custom-checkbox.disabled.checked, .course-check.checked[aria-disabled="true"] { background-color: #bfc8d3; border-color: #bfc8d3; }
 
-        .pin-box { position: absolute; top: 0; right: 0; transform: translate(50%, -50%); width: 22px; height: 22px; background: var(--box-bg); border: 2px solid var(--border-color); border-radius: 4px; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 5; transition: all 0.2s; }
-        .pin-box.pinned { border-color: var(--text-light-gray); background-color: var(--light-gray-box); }
-        .pin-box svg { fill: transparent; width: 14px; height: 14px; transition: fill 0.2s; }
-        .pin-box.pinned svg { fill: var(--text-dark-gray); }
-        .pin-box.locked { opacity: 0.5; pointer-events: none; }
 
         .accordion { background-color: var(--box-bg); border-radius: 12px; margin-bottom: 8px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.03); width: 100%; }
         .accordion-header { padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 14px; cursor: pointer; background-color: var(--box-bg); transition: background 0.2s; width: 100%; color: var(--text-black); }
@@ -375,7 +370,6 @@
         .accordion .accordion-arrow { transition: transform .2s; }
         .accordion[open] .accordion-arrow { transform: rotate(180deg); }
         .course-card { min-width: 0; }
-        .course-card .pin-box { padding: 0; }
         .notice { background: var(--light-blue); color: var(--dark-blue); padding: 12px; border-radius: 12px; font-size: 13px; line-height: 1.4; margin: 0 0 12px; font-weight: 600; word-break: keep-all; }
         .good { color: var(--dark-green); }
         .bad { color: var(--dark-red); }
@@ -472,26 +466,16 @@
         }
         .header-selection-actions { position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:6px; }
         .header-selection-actions .header-btn-right { position:static;transform:none; }
-        .header:has(#pinResetBtn:not([hidden])) .header-title { padding-inline:160px; }
         #courseList .accordion-content { transition:none; }
-        @media (max-width:600px) {
-            .header:has(#pinResetBtn:not([hidden])) { padding-bottom:44px; }
-            .header:has(#pinResetBtn:not([hidden])) .header-title { padding-inline:72px; }
-            .header:has(#pinResetBtn:not([hidden])) .header-selection-actions { top:auto;bottom:8px;transform:none; }
-            .header:has(#pinResetBtn:not([hidden])) .header-btn-left { top:12px;transform:none; }
-        }
         @media (max-width:360px) { .header-selection-actions { right:8px; } }
     /* Preserve the existing palette and component shapes, with intrinsic sizing. */
-.header,.header:has(#pinResetBtn:not([hidden])){display:grid;grid-template-columns:minmax(160px,1fr) minmax(0,3fr) minmax(160px,1fr);align-items:center;gap:8px;padding:10px 12px;min-height:52px;height:auto}
-.header .header-title,.header:has(#pinResetBtn:not([hidden])) .header-title{grid-column:2;grid-row:1;padding:0;min-width:0;max-width:100%;line-height:1.4;overflow-wrap:anywhere;word-break:keep-all}
-.header .header-btn-left,.header:has(#pinResetBtn:not([hidden])) .header-btn-left{position:static;transform:none;grid-column:1;grid-row:1;justify-self:start;max-width:100%;white-space:normal;overflow-wrap:anywhere}
-.header .header-selection-actions,.header:has(#pinResetBtn:not([hidden])) .header-selection-actions{position:static;transform:none;grid-column:3;grid-row:1;justify-self:end;display:flex;flex-wrap:wrap;justify-content:flex-end;max-width:100%}
+.header{display:grid;grid-template-columns:minmax(160px,1fr) minmax(0,3fr) minmax(160px,1fr);align-items:center;gap:8px;padding:10px 12px;min-height:52px;height:auto}
+.header .header-title{grid-column:2;grid-row:1;padding:0;min-width:0;max-width:100%;line-height:1.4;overflow-wrap:anywhere;word-break:keep-all}
+.header .header-btn-left{position:static;transform:none;grid-column:1;grid-row:1;justify-self:start;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.header .header-selection-actions{position:static;transform:none;grid-column:3;grid-row:1;justify-self:end;display:flex;flex-wrap:wrap;justify-content:flex-end;max-width:100%}
 .header .header-btn-right{position:static;transform:none;max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .header #clearAi{grid-column:3;grid-row:1;justify-self:end}
 .course-card{min-width:0;max-width:100%;height:auto;box-sizing:border-box}
-.course-card:has(.pin-box){padding-top:25px}
-.course-card .pin-box{top:4px;right:4px;transform:none}
-.course-card .pin-box.locked{pointer-events:auto}
 .course-main,.course-top,.stat-rate-main{min-width:0;max-width:100%}
 .course-name{white-space:normal;overflow-wrap:anywhere;word-break:keep-all;line-height:1.4;text-overflow:clip}
 .course-tags{flex-wrap:wrap;row-gap:4px;min-width:0;max-width:100%}
@@ -508,9 +492,9 @@
 .update-modal-title,.update-modal-desc,.update-modal-header,.update-modal-footer{overflow-wrap:anywhere;word-break:keep-all}
 .middle-asterisk{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;line-height:1;height:1em;position:relative;top:.08em;transform:none;font-size:inherit}
 @media(max-width:600px){
- .header,.header:has(#pinResetBtn:not([hidden])){grid-template-columns:auto minmax(0,1fr);gap:6px 10px;padding:8px 10px}
- .header .header-title,.header:has(#pinResetBtn:not([hidden])) .header-title{grid-column:2;text-align:center;font-size:clamp(12px,3.5vw,16px)}
- .header .header-selection-actions,.header:has(#pinResetBtn:not([hidden])) .header-selection-actions,.header #clearAi{grid-column:1/-1;grid-row:2}
+ .header{grid-template-columns:auto minmax(0,1fr);gap:6px 10px;padding:8px 10px}
+ .header .header-title{grid-column:2;text-align:center;font-size:clamp(12px,3.5vw,16px)}
+ .header .header-selection-actions,.header #clearAi{grid-column:1/-1;grid-row:2}
  .header:has(#resetBtn[hidden]):has(#clearAi[hidden]){grid-template-rows:auto}
  .dashboard-banner:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:8px 10px}
  .banner-inner{flex:1 1 200px;width:auto;max-width:100%;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start}
@@ -527,13 +511,13 @@
 <style>
 .site-confirm{border:0;border-radius:12px;padding:22px;width:min(420px,calc(100vw - 32px));background:var(--box-bg,#fff);color:var(--text-black,#191f28);box-sizing:border-box}.site-confirm::backdrop{background:#0007}.site-confirm p{white-space:pre-wrap;line-height:1.6;margin:0 0 20px}.site-confirm>div{display:flex;gap:10px}.site-confirm button{flex:1;padding:11px;border:1px solid #2a52be;border-radius:8px;font:inherit;cursor:pointer;background:#fff;color:#2a52be}.site-confirm button:first-child{background:#2a52be;color:#fff}.site-confirm button:focus-visible{outline:3px solid #ffae42;outline-offset:2px}
 
-.header,.header:has(#pinResetBtn:not([hidden])){grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;padding:10px 12px}
-.header .header-title,.header:has(#pinResetBtn:not([hidden])) .header-title{white-space:nowrap;overflow-wrap:normal;word-break:normal;font-size:clamp(14px,1.7vw,20px);line-height:1.4;grid-column:2;grid-row:1}
-.header .header-selection-actions,.header:has(#pinResetBtn:not([hidden])) .header-selection-actions,.header #clearAi{grid-column:3;grid-row:1}
+.header{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;padding:10px 12px}
+.header .header-title{white-space:nowrap;overflow-wrap:normal;word-break:normal;font-size:clamp(14px,1.7vw,20px);line-height:1.4;grid-column:2;grid-row:1}
+.header .header-selection-actions,.header #clearAi{grid-column:3;grid-row:1}
 #courseList .accordion-inner,#recommendList .accordion-inner,#rates .accordion-inner{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;padding:16px}
-.accordion-inner .course-card{width:100%;margin-right:0;padding:16px;gap:14px;min-height:94px}.accordion-inner .course-card:has(.pin-box){padding-top:28px}.accordion-inner .special-select-label{grid-column:1/-1;width:100%}
+.accordion-inner .course-card{width:100%;margin-right:0;padding:16px;gap:14px;min-height:94px}.accordion-inner .special-select-label{grid-column:1/-1;width:100%}
 .course-card.selection-unavailable{background:var(--bg-color,#f2f4f6);filter:grayscale(.425);opacity:.74;cursor:not-allowed}.course-card.selection-unavailable .course-check{cursor:not-allowed}
-@media(max-width:760px){.header,.header:has(#pinResetBtn:not([hidden])){grid-template-columns:auto minmax(0,1fr);padding:9px 10px;gap:8px}.header .header-title,.header:has(#pinResetBtn:not([hidden])) .header-title{grid-column:1/-1;grid-row:1;font-size:clamp(12px,3.9vw,18px)}.header .header-btn-left,.header:has(#pinResetBtn:not([hidden])) .header-btn-left{grid-column:1;grid-row:2;white-space:nowrap}.header .header-selection-actions,.header:has(#pinResetBtn:not([hidden])) .header-selection-actions,.header #clearAi{grid-column:2;grid-row:2;flex-wrap:nowrap}.header .header-btn-right{white-space:nowrap}.accordion-inner .course-card{padding:14px;gap:12px}}
+@media(max-width:760px){.header{grid-template-columns:auto minmax(0,1fr);padding:9px 10px;gap:8px}.header .header-title{grid-column:1/-1;grid-row:1;font-size:clamp(12px,3.9vw,18px)}.header .header-btn-left{grid-column:1;grid-row:2;white-space:nowrap}.header .header-selection-actions,.header #clearAi{grid-column:2;grid-row:2;flex-wrap:nowrap}.header .header-btn-right{white-space:nowrap}.accordion-inner .course-card{padding:14px;gap:12px}}
 </style><style>.preview-img-wrap:has(.file-preview){width:180px;height:auto;min-height:68px}.preview-img-wrap .file-preview{width:100%;height:100%;box-sizing:border-box}.file-preview{display:flex;align-items:center;min-height:68px;max-width:180px;padding:12px 22px 12px 10px;border:1px solid #d1d6db;border-radius:10px;background:#f2f4f6;color:#191f28;overflow-wrap:anywhere;font-size:13px}.studio-version-dialog{width:min(680px,calc(100vw - 32px));max-height:85vh}.site-confirm .version-list{display:block;max-height:55vh;overflow:auto}.version-row{border-bottom:1px solid #e5e8eb;padding:12px 0}.version-row p{font-size:14px;margin:0 0 8px}.version-row button{font-size:13px;padding:6px 10px}</style><style id="usability119">dialog{inset:0;margin:auto;max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);box-sizing:border-box}
 .site-confirm{position:fixed;inset:0;margin:auto;transform:none;padding-top:40px}
 .site-confirm .confirm-close{position:absolute;top:7px;right:8px;width:32px;height:32px;min-width:0;flex:none;padding:0;border:0;background:transparent;color:var(--text-light-gray,#6b7684);font-size:26px;line-height:1}
@@ -545,7 +529,7 @@
 .dashboard-banner:not([hidden]){display:block;padding:8px 12px}.dashboard-banner .banner-inner{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;max-width:none;margin:0;padding:0}.dashboard-banner #profileBtn{grid-column:1;grid-row:1;white-space:nowrap}.dashboard-banner .banner-user{grid-column:2;grid-row:1;display:block;min-width:0;text-align:center;font-size:clamp(11px,2.7vw,15px);line-height:1.5;overflow-wrap:anywhere}.dashboard-banner .theme-toggle-btn{grid-column:3;grid-row:1;position:static;transform:none;white-space:nowrap}
 .student-delete-hit{position:relative;display:flex;align-items:center;justify-content:flex-end;align-self:stretch;flex:0 0 71px;padding:0 8px 0 45px;box-sizing:border-box;cursor:pointer}.student-delete-hit[hidden]{display:none}.student-row-wrap .student-delete-hit .student-delete-check{margin:0;flex:0 0 18px;width:18px;height:18px}.student-row-wrap .student-row{min-width:0;flex:1}
 .version-deleted{outline:2px solid rgba(225,55,55,.7)!important;outline-offset:-2px;box-shadow:inset 0 0 0 100vmax rgba(255,65,65,.20)!important}.hide-version-changes .version-changed{outline:revert!important;box-shadow:revert!important}.hide-version-deletions .version-deleted{outline:revert!important;box-shadow:revert!important}.hide-version-deletions .version-removed-ghost{display:none!important}.history-toggles{display:flex;gap:12px;flex-wrap:wrap;font-size:13px}.history-toggles label{display:flex;align-items:center;gap:5px}.history-toggles input{width:17px;height:17px}
-@media(max-width:760px){.header,.header:has(#pinResetBtn:not([hidden])){grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px;padding:8px 12px;min-height:0}.header .header-title,.header:has(#pinResetBtn:not([hidden])) .header-title{font-size:clamp(13px,3.8vw,18px);line-height:1.35;margin:0;padding:0;justify-self:center;grid-column:1/-1;grid-row:1}.header .header-btn-left,.header .header-btn-right{font-size:11px;padding:5px 10px;line-height:1.3}.header .header-btn-left{grid-column:1;grid-row:2}.header .header-selection-actions,.header #clearAi{grid-column:2;grid-row:2;gap:5px}.dashboard-banner:not([hidden]){padding:7px 10px}.dashboard-banner .banner-inner{gap:6px}.dashboard-banner .edit-profile-btn,.dashboard-banner .theme-toggle-btn{font-size:11px;padding:6px 8px}.dashboard-banner .banner-user{font-size:11px}}
+@media(max-width:760px){.header{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px;padding:8px 12px;min-height:0}.header .header-title{font-size:clamp(13px,3.8vw,18px);line-height:1.35;margin:0;padding:0;justify-self:center;grid-column:1/-1;grid-row:1}.header .header-btn-left,.header .header-btn-right{font-size:11px;padding:5px 10px;line-height:1.3}.header .header-btn-left{grid-column:1;grid-row:2}.header .header-selection-actions,.header #clearAi{grid-column:2;grid-row:2;gap:5px}.dashboard-banner:not([hidden]){padding:7px 10px}.dashboard-banner .banner-inner{gap:6px}.dashboard-banner .edit-profile-btn,.dashboard-banner .theme-toggle-btn{font-size:11px;padding:6px 8px}.dashboard-banner .banner-user{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.course-card{transition:none!important}}
 @media print{
  @page{size:A4;margin:14mm 13mm}
@@ -565,8 +549,8 @@
 .course-unavailable-label { color:var(--text-black,#263340); font-weight:600; }
 .site-confirm button.confirm-close:first-child { background:transparent; color:var(--text-light-gray,#657181); }
 @media(max-width:760px) {
- .header,.header:has(#pinResetBtn:not([hidden])) { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:5px 8px; padding:7px 10px; }
- .header .header-title,.header:has(#pinResetBtn:not([hidden])) .header-title { order:0; flex:1 0 100%; white-space:normal; text-align:center; font-size:clamp(13px,3.9vw,18px); }
+ .header { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:5px 8px; padding:7px 10px; }
+ .header .header-title { order:0; flex:1 0 100%; white-space:normal; text-align:center; font-size:clamp(13px,3.9vw,18px); }
  .header .header-btn-left,.header .header-selection-actions,.header #clearAi { order:1; position:static; margin:0; }
  .header .header-selection-actions { display:flex; align-items:center; gap:6px; }
  .header .header-selection-actions:not(:has(button:not([hidden]))) { display:none; }
@@ -631,12 +615,12 @@ dialog.site-confirm p,.studio-modal p{word-break:keep-all;overflow-wrap:anywhere
 .ring-cross121::before,.ring-cross121::after{content:"";position:absolute;left:7px;top:-1px;width:2px;height:18px;background:white;border-radius:2px;transform:rotate(45deg)}
 .ring-cross121::after{transform:rotate(-45deg)}
 @media(prefers-reduced-motion:reduce){.transfer-ring121 .ring-meter121{transition:none}}
-#app>.header, #app>.header:has(#pinResetBtn:not([hidden])){
+#app>.header{
  display:grid;grid-template-columns:var(--header-left,max-content) minmax(0,1fr) var(--header-right,max-content);
  grid-template-rows:auto;align-items:center;column-gap:clamp(3px,.85vw,10px);row-gap:0;
  padding:clamp(6px,.9vw,10px) clamp(6px,1.5vw,12px);min-height:clamp(36px,6vw,52px);flex-wrap:nowrap;
 }
-#app>.header .header-title,#app>.header:has(#pinResetBtn:not([hidden])) .header-title{
+#app>.header .header-title{
  grid-column:2;grid-row:1;justify-self:center;order:0;padding:0;margin:0;width:max-content;max-width:none;scale:var(--header-scale,1) 1;
  font-size:var(--header-size,clamp(12px,2.8vw,20px));line-height:1.25;white-space:nowrap;text-align:center;
 }
@@ -644,7 +628,7 @@ dialog.site-confirm p,.studio-modal p{word-break:keep-all;overflow-wrap:anywhere
  position:static;inset:auto;transform:none;margin:0;grid-row:1;order:0;white-space:nowrap;
 }
 #app>.header #authBtn{grid-column:1;justify-self:start}
-#app>.header .header-selection-actions,#app>.header #clearAi,#app>.header:has(#pinResetBtn:not([hidden])) .header-selection-actions{grid-column:3;grid-row:1;justify-self:end;gap:clamp(3px,.7vw,8px);flex-wrap:nowrap}
+#app>.header .header-selection-actions,#app>.header #clearAi{grid-column:3;grid-row:1;justify-self:end;gap:clamp(3px,.7vw,8px);flex-wrap:nowrap}
 #app>.header .header-selection-actions{width:max-content;min-width:max-content;max-width:none}
 #app>.header :is(.header-btn-left,.header-btn-right){font-size:clamp(9px,calc(6.5px + .82vw),13px);padding:clamp(4px,.7vw,6px) clamp(3px,calc(1.5vw - 2px),12px);line-height:1.3;white-space:nowrap}
 #app>.header .header-selection-actions:not(:has(button:not([hidden]))){display:none}
@@ -666,7 +650,6 @@ dialog.site-confirm p,.studio-modal p{word-break:keep-all;overflow-wrap:anywhere
 #dashboardBanner [hidden]{display:none!important}
 #courseList .accordion-inner,#recommendList .accordion-inner,#rates .accordion-inner{gap:clamp(10px,1.45vw,16px);padding:clamp(10px,1.45vw,16px)}
 #app .accordion-inner .course-card{padding:clamp(12px,1.5vw,16px);gap:clamp(8px,1.35vw,14px);transform-origin:top left}
-#app .accordion-inner .course-card:has(.pin-box){padding-top:28px}
 #app .save-slot-list-container{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
 #app .nav-item{font-size:clamp(10px,calc(9px + .35vw),12px)}
 </style><style>
@@ -724,7 +707,6 @@ const SystemGuides = (() => {
 ["6e9990bbbc472db4c6b81147","고정 과목과 학기별 선택 개수를 동시에 만족할 수 없습니다."],
 ["ce276fc870f2c8391a0d1594","고정 과목을 유지하면 {선택 조건 위반 사유}"],
 ["44b40800ed4370c3fc2debd1","고정 과목을 유지하면서 모든 이수 조건을 만족하는 구성이 없습니다."],
-["1705be03879caad883cb3fff","고정 핀을 해제했습니다."],
 ["b6c80ddfe8c07b838bcc47fb","공지를 불러오지 못했습니다. 잠시 후 다시 확인해 주세요."],
 ["b64737abd7a4df973e46318a","과목 구성을 서버에 저장하고 있습니다."],
 ["ab475fbf31da09b93cd497ff","과목 추천 조건을 확인하고 있습니다."],
@@ -840,13 +822,12 @@ const SystemGuides = (() => {
 ["00cdc08c417ed9376e3ad4c4","접근 권한이 없습니다. 로그인 상태와 Firebase 보안 규칙을 확인해주세요."],
 ["dcdae4930bbd430640c0fdc7","정보·제2외국어·한문·교양 최소 15학점을 충족하지 못했습니다. (현재 {현재 학점}학점)"],
 ["6c1ad8bd6e5ae0c01de51942","정보를 저장했습니다."],
-["6ad438c0a456d190268fb15d","정해진 탐색 범위에서 조건에 맞는 구성을 찾지 못했습니다. 고정 과목을 줄여 다시 시도해주세요."],
+["6ad438c0a456d190268fb15d","정해진 탐색 범위에서 조건에 맞는 구성을 찾지 못했습니다. 선택한 과목이나 조건을 줄여 다시 시도해 주세요."],
 ["c02a112787b9c2472d5104f9","존재하지 않는 과목입니다."],
 ["60b1daed2856c7940d161d1d","지구시스템 과학은 지구과학과 연계되므로 지구과학을 듣는 것을 권장드립니다."],
 ["182b29f7bab99152cb6e8100","지원하지 않는 이미지입니다."],
 ["26753eb3552dcb91311a750e","지원하지 않는 첨부입니다."],
 ["4ba57ef17ae728654d3376cb","지정된 과목은 취소할 수 없습니다."],
-["4f692ef75b0c020abade1842","직접 고정한 과목입니다. 이 과목의 핀을 먼저 해제하면 선택을 취소할 수 있습니다."],
 ["aff5d0173d9992bcf5f11dbd","진행 중인 전송을 마친 후 계정을 전환해주세요."],
 ["9176c1150ee4249b6bf259a3","진행 중인 전송을 마친 후 다시 연결해주세요."],
 ["76a831e4597952d8e97a6182","진행 중인 첨부 전송이 많습니다. 잠시 후 다시 보내주세요."],
@@ -1120,7 +1101,6 @@ window.School123=(()=>{
 #app .practice-options{font-size:13px;flex-wrap:wrap;gap:6px 14px;color:var(--text-black)}
 #app .practice-options label{cursor:pointer;gap:7px;line-height:1.4}
 #app .practice-options .custom-checkbox{flex:none;width:18px;height:18px}
-#app #resetRecommendPins{background:transparent;border:0;font-weight:700;color:var(--dark-blue);padding:0;cursor:pointer}
 #app #promptNote {font-size:11px;line-height:1.45;color:var(--text-dark-gray);word-break:keep-all}
 #app #recommendResult:empty{display:none}
 #app #recommendResult:not(:empty){display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 12px;border-radius:10px;background:var(--light-blue);color:var(--dark-blue);word-break:keep-all}
@@ -1142,8 +1122,6 @@ window.School123=(()=>{
 #bookChoice::backdrop{background:rgba(0,0,0,.42)}
 #bookChoice>*{display:block;width:100%;margin-top:10px;text-align:center}
 #bookChoice a{text-decoration:none;background:#2a52be;color:white}
-#app #courseList .course-card:has(.pin-box){padding-top:20px}
-#app #courseList .course-card .pin-box{right:5px;top:4px;width:21px;height:21px}
 @media(max-width:830px){
  #app .practice-tools{grid-template-columns:minmax(0,1fr);gap:12px;padding:14px}
  #app #recommendForm{border:0;border-top:1px solid var(--border-color);padding:12px 0 0}
@@ -1175,7 +1153,6 @@ window.School123=(()=>{
         <button id="clearAi" class="header-btn-right" type="button" hidden>대화 삭제</button>
         <div class="header-selection-actions">
             <button id="resetBtn" class="header-btn-right" type="button">선택 초기화</button>
-            <button id="pinResetBtn" class="header-btn-right" type="button" hidden>핀 초기화</button>
         </div>
     </header>
     <div id="dashboardBanner" class="dashboard-banner" hidden>
@@ -1202,7 +1179,7 @@ window.School123=(()=>{
         <section id="panel-1" class="panel tab-content" role="tabpanel" aria-label="과목 선택률" hidden>
             <div class="warning-banner" style="background-color: var(--light-blue); color: var(--dark-blue);">💡 이 화면의 통계는 로그인 계정 한 명당 하나의 선택 과목 지표이므로 확실하지 않으니, 주의하여 주세요.</div>
             <div id="rates">집계 연결을 기다리고 있습니다.</div>
-            <div class="easter-egg-wrap"><a href="../easteregg/" class="easter-egg">made by 10616 송율근</a></div>
+            <div class="easter-egg-wrap"><a href="../EasterEgg/?from=CoursePrimus" class="easter-egg">made by 10616 송율근</a></div>
         </section>
         <section id="panel-2" class="panel tab-content tab-active" role="tabpanel" aria-label="수강연습">
             <div class="warning-banner">💡 이 화면은 실제 수강 신청이 아니며, 선택한 내역은 학교 시스템에 저장되지 않습니다. 아래에서 희망하는 선택 과목을 체크한 후 필수 이수학점 만족 여부를 확인해보세요.</div>
@@ -1246,9 +1223,8 @@ window.School123=(()=>{
                         <input id="career" class="ai-roll-input" type="text" maxlength="500" autocomplete="off" placeholder="예) 컴퓨터공학 희망, 물리학 포함, 경제 제외" aria-label="진로와 추천 조건" aria-describedby="promptNote">
                         <div class="practice-options">
                             <label><input id="excludeCurrent" class="custom-checkbox" type="checkbox">현재 선택 과목 제외하고 추천</label>
-                            <button id="resetRecommendPins" type="button" hidden>핀 초기화</button>
                         </div>
-                        <small id="promptNote">고정·필수·이수 과목은 유지됩니다. 복잡한 요청은 Cloudflare AI로 처리할 수 있으니 개인정보를 적지 마세요.</small>
+                        <small id="promptNote">필수·이수 과목은 유지됩니다. 복잡한 요청은 Cloudflare AI로 처리할 수 있으니 개인정보를 적지 마세요.</small>
                     </div>
                 </form>
             </div>
@@ -1261,13 +1237,13 @@ window.School123=(()=>{
                 </div>
                 <div id="slots" class="save-slot-list-container"></div>
             </div>
-            <div class="easter-egg-wrap"><a href="../easteregg/" class="easter-egg">made by 10616 송율근</a></div>
+            <div class="easter-egg-wrap"><a href="../EasterEgg/?from=CoursePrimus" class="easter-egg">made by 10616 송율근</a></div>
         </section>
         <section id="panel-3" class="panel tab-content" role="tabpanel" aria-label="과목 안내" hidden>
             <div class="warning-banner">💡 인터넷에 공개된 교과서 자료입니다. 김포고의 실제 교육과정이나 채택 교과서와 다를 수 있으니 참고용으로 활용해 주세요. ‘일부 미리보기’는 공개된 부분만 볼 수 있습니다.</div>
             <div id="recommendList"></div>
             <dialog id="bookChoice" aria-label="교과서 선택"></dialog>
-            <div class="easter-egg-wrap"><a href="../easteregg/" class="easter-egg">made by 10616 송율근</a></div>
+            <div class="easter-egg-wrap"><a href="../EasterEgg/?from=CoursePrimus" class="easter-egg">made by 10616 송율근</a></div>
         </section>
         <section id="panel-4" class="panel tab-content chat" role="tabpanel" aria-label="개발자 문의" hidden>
             <div class="inquiry-viewport"><div id="inquiryMessages" class="chat-container" aria-live="polite"></div><button id="inquiryJump" class="inquiry-jump" type="button" hidden>아래로 이동</button></div>
@@ -1794,6 +1770,101 @@ return {bind,open,close(){if(dialog?.open)dialog.close();}};
 (function(root){
 'use strict';
 const endpoint='https://script.google.com/macros/s/AKfycbzHSzopZm8oQcPGqSmteuCJKanULIptcelUfvqG9OgGlz4vD019ZgndZnYNwGZy9EcMoA/exec';
+
+// Remember navigation only. Form values, messages, drafts and credentials stay outside this record.
+root.PageMemory141=(()=>{
+ let active;
+ const number=x=>Number.isSafeInteger(x)&&x>=0&&x<=10000000;
+ const atEnd=el=>el.scrollHeight-el.clientHeight>1&&el.scrollHeight-el.clientHeight-el.scrollTop<3;
+ function offset(el){
+  if(!el?.clientHeight)return;
+  return [Math.round(el.scrollLeft),atEnd(el)?-1:Math.max(0,Math.round(el.scrollTop))];
+ }
+ function scroll(el,pos){
+  if(!el?.clientHeight||!Array.isArray(pos))return;
+  if(number(pos[0]))el.scrollLeft=pos[0];
+  if(number(pos[1])||pos[1]===-1)el.scrollTop=pos[1]===-1?el.scrollHeight:pos[1];
+ }
+ function start({user,site,scope='',read,show,explicit=false}){
+  stop();
+  if(root.App?.studioPreview)return;
+  const member=user&&!user.isAnonymous&&user.uid;
+  const key='gimpo.view141.'+site+'.'+scope+'.'+(member||'guest');
+  const sync=member&&!App.demo&&!!user.getIdToken;
+  const ac=new AbortController(),listen=(node,type,fn)=>node.addEventListener(type,fn,{capture:true,passive:true,signal:ac.signal});
+  let saved=null,interacted=explicit,pending=false,restoring=false,localTimer,sendTimer,token,sequence=0,lastChange=0;
+  try{saved=JSON.parse(localStorage.getItem(key));}catch{}
+  if(!saved?.data||!Number.isSafeInteger(saved.at))saved=null;
+  const current=()=>!ac.signal.aborted;
+  const cache=()=>{try{localStorage.setItem(key,JSON.stringify(saved));}catch{}};
+  const call=async(data,auth)=>{
+   const r=await fetch(endpoint,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',keepalive:!!data,
+    headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action:'position141',site,scope,idToken:auth,record:data})});
+   const answer=await r.json();
+   if(!answer.ok)throw Error('view-sync');
+   return answer.result;
+  };
+  function send(leaving=false){
+   clearTimeout(sendTimer);
+   if(!pending||!saved||!sync)return;
+   const value=saved;pending=false;
+   const transmit=auth=>call(value,auth).catch(()=>{if(current()&&saved===value)pending=true;});
+   if(leaving&&token)void transmit(token);
+   else user.getIdToken().then(auth=>{token=auth;return transmit(auth);}).catch(()=>{pending=true;});
+  }
+  function save(){
+   clearTimeout(localTimer);
+   if(!current()||restoring||!interacted)return;
+   const data=read();
+   if(!data||JSON.stringify(data)===JSON.stringify(saved?.data))return;
+   saved={at:Date.now(),data};cache();pending=true;
+   if(sync){clearTimeout(sendTimer);sendTimer=setTimeout(()=>send(),8000);}
+  }
+  function change(){
+   if(!current()||restoring||!interacted)return;
+   clearTimeout(localTimer);localTimer=setTimeout(save,140);
+  }
+  function interact(e){
+   if(!e.isTrusted||e.target?.closest?.('dialog, [role=dialog]'))return;
+   if(e.type==='keydown'&&['Control','Meta','Shift','Alt'].includes(e.key))return;
+   interacted=true;lastChange++;restoring=false;change();
+  }
+  function flush(){save();send(true);}
+  function restore(data){
+   const id=++sequence,mark=lastChange,live=()=>current()&&id===sequence&&mark===lastChange;
+   restoring=true;
+   const replay=fn=>{
+    if(!live())return;
+    const repeat=()=>{if(live())fn();};
+    repeat();requestAnimationFrame(repeat);
+    for(const ms of [80,260,550,1100,2500,5000,10000])setTimeout(repeat,ms);
+   };
+   Promise.resolve(show(data,live,replay)).catch(()=>{}).finally(()=>{if(live())restoring=false;});
+  }
+  active={stop(){flush();ac.abort();clearTimeout(localTimer);clearTimeout(sendTimer);}};
+  for(const event of ['pointerdown','touchstart','wheel','keydown','click'])listen(document,event,interact);
+  listen(document,'scroll',change);listen(document,'toggle',change);
+  listen(root,'pagehide',flush);listen(document,'visibilitychange',()=>{if(document.hidden)flush();});
+  listen(root,'online',()=>send());
+  if(!explicit)restore(saved?.data);
+  if(sync){
+   const load=async()=>{
+    token=await user.getIdToken();
+    if(!current()||explicit)return;
+    const remote=await call(null,token);
+    if(!current()||interacted)return;
+    if(remote?.data&&remote.at>(saved?.at||0)){saved=remote;cache();restore(remote.data);}
+    else if(saved&&saved.at>(remote?.at||0)){pending=true;sendTimer=setTimeout(()=>send(),2500);}
+   };
+   load().catch(()=>{if(current()&&saved)pending=true;});
+   const tick=setInterval(()=>{if(!document.hidden)user.getIdToken().then(t=>{token=t;}).catch(()=>{});},1800000);
+   ac.signal.addEventListener('abort',()=>clearInterval(tick));
+  }
+ }
+ function stop(){active?.stop();active=null;}
+ return {start,stop,offset,scroll};
+})();
+
 root.InquiryTransport={async call(action,data={}){
  const user=root.App?.auth?.currentUser;if(!user)throw Error('로그인 후 이용해주세요.');
  const token=await user.getIdToken();if(root.App.auth.currentUser?.uid!==user.uid)throw Error('로그인 계정이 변경되었습니다.');
@@ -2610,7 +2681,7 @@ const DATA = {"version":"2026-1-v2","courses":[{"id":"11_01","sem":"1-1","name":
       if(unwanted.has(c.name))excluded.add(c.id);
       if(requiredNames.has(c.name)&&courses.filter(x=>x.name===c.name).length===1)fixed.add(c.id);
     }
-    if([...fixed].some(id=>excluded.has(id)))return {ok:false,state,reason:'제외하려는 과목이 필수·고정·이수 과목이거나 유지 중인 선택과 겹칩니다. 핀이나 제외 조건을 확인해 주세요.'};
+    if([...fixed].some(id=>excluded.has(id)))return {ok:false,state,reason:'제외하려는 과목이 필수·고정·이수 과목이거나 유지 중인 선택과 겹칩니다. 제외 조건을 확인해 주세요.'};
     const conflict=partialError(fixed,state.sciTrack);if(conflict)return {ok:false,state,reason:'고정 과목을 유지하면 '+conflict};
     for(const name of wanted)targets.add(name);
     for(const name of priority)targets.add(name);
@@ -2680,7 +2751,7 @@ const DATA = {"version":"2026-1-v2","courses":[{"id":"11_01","sem":"1-1","name":
       }
     }
     search(0,BigInt(0),base,[],0);
-    if(!answer)return {ok:false,state,reason:limited?'정해진 탐색 범위에서 조건에 맞는 구성을 찾지 못했습니다. 고정 과목을 줄여 다시 시도해주세요.':'고정 과목을 유지하면서 모든 이수 조건을 만족하는 구성이 없습니다.'};
+    if(!answer)return {ok:false,state,reason:limited?'정해진 탐색 범위에서 조건에 맞는 구성을 찾지 못했습니다. 선택한 과목이나 조건을 줄여 다시 시도해 주세요.':'고정 과목을 유지하면서 모든 이수 조건을 만족하는 구성이 없습니다.'};
     const missingPrimary=[...primary].filter(name=>!answer.courses.some(id=>byId.get(id).name===name));
     return {ok:true,state:normalize(answer),reason:targets.size?'이수 조건을 확인한 진로 맞춤 구성을 만들었습니다.':'이수 조건을 확인한 기본 구성을 만들었습니다. 진로 키워드를 입력하면 선호 과목을 반영합니다.',missingPrimary};
   }
@@ -2718,7 +2789,6 @@ const DATA = {"version":"2026-1-v2","courses":[{"id":"11_01","sem":"1-1","name":
       tab.classList.toggle('active',active);
     });
     document.getElementById('resetBtn').hidden=index!==2;
-    document.getElementById('pinResetBtn').hidden=true;
     document.getElementById('clearAi').hidden=index!==0;
   }
 
@@ -3534,7 +3604,7 @@ function render(){
  queueTrackOffer();
  const rows=[[['total','총 교과 학점',174],['kys','국·영·수 제한',81]],[['kor','국어',8],['math','수학',8],['eng','영어',8]],[['his','한국사',6],['soc','사회',8],['sci','과학',10]],[['pe','체육',10],['art','예술',6]],[['info','정보',0],['msi','수학/과학/정보',state.sciTrack?79:0],['etc','정보/외국어/한문/교양',15]]];
  $('stats').replaceChildren(...rows.map(specs=>{const row=make('div','stats-grid-'+specs.length);for(const [key,label,oldTarget]of specs){const target=E.program.credits[key]??(key==='msi'&&state.sciTrack?E.program.msi:oldTarget);const item=make('div','stat-item'),value=make('div','stat-value'),v=a.totals[key]||0;const good=key==='total'?v===target:key==='kys'?v<=target:!target||v>=target;const number=make('span','stat-val-left'+(target?(good?' color-green':' color-red'):''),v);number.id='val-'+key;value.append(number,make('span','stat-val-right',target?'/ '+target:''));item.append(make('div','stat-title',label),value);row.append(item);}return row;}));
- renderCourses($('courseList'),false,a);renderBooks127();$('resetRecommendPins').hidden=!recommendationState().pinned.length;if($('validation').childNodes.length)validation();
+ renderCourses($('courseList'),false,a);renderBooks127();if($('validation').childNodes.length)validation();
 }
 function courseInfo(c,stat=false){const main=make('div',stat?'stat-rate-main':'course-main'),top=make('div','course-top'),name=make('span','course-name',c.name.replace(/(\D)(\d)$/,'$1 $2'));name.title=c.name;top.append(name);const tags=make('div','course-tags');let grade='tag-grade-5';if(c.grade.includes('3단계'))grade='tag-grade-3';if(c.grade==='5단계/등급X')grade='tag-grade-5nx';if(c.grade==='P/F')grade='tag-grade-pf';tags.append(make('span','tag tag-type-'+c.type,c.type),make('span','tag tag-category',c.cat),make('span','tag '+grade,c.grade));if(stat)tags.append(make('span','tag stat-credits',c.cred+'학점'));main.append(top,tags);return main;}
 // Only publisher viewers confirmed for this curriculum are linked.
@@ -3602,23 +3672,22 @@ function renderBooks127(){
 }
 
 function courseCard(c,recommend,preview=false){
- const current=recommend?recommendationState():state,checked=current.courses.includes(c.id),fixed=c.req||(current.sciTrack&&c.sciReq),pinned=recommendationState().pinned.includes(c.id),card=make('div','course-card');
+ const current=recommend?recommendationState():state,checked=current.courses.includes(c.id),fixed=c.req||(current.sciTrack&&c.sciReq),card=make('div','course-card');
  card.dataset.course=c.id;
  const termLocked=Boolean(E.isLocked?.(c.id));
  const decision=!preview&&(!checked||termLocked)?E.canToggle(current,c.id):null;
  const unavailable=!checked&&Boolean(decision&&!decision.ok);
  if(unavailable){card.classList.add('selection-unavailable');card.title=decision.reason;card.setAttribute('aria-disabled','true');}
  if(!preview){
-  const check=make('button','course-check custom-checkbox'+(checked?' checked':'')+(fixed?' disabled':''));check.type='button';check.setAttribute('aria-label',c.name+' '+(checked?'선택 해제':'선택'));check.setAttribute('aria-pressed',String(checked));check.setAttribute('aria-disabled',String(unavailable||termLocked||fixed||(pinned&&checked)));
+  const check=make('button','course-check custom-checkbox'+(checked?' checked':'')+(fixed?' disabled':''));check.type='button';check.setAttribute('aria-label',c.name+' '+(checked?'선택 해제':'선택'));check.setAttribute('aria-pressed',String(checked));check.setAttribute('aria-disabled',String(unavailable||termLocked||fixed));
   const explainFixed=()=>c.req?c.name+'은 학교에서 지정한 필수 이수 과목이므로 선택을 취소할 수 없습니다. 과학 중점 신청 여부와 관계없이 이수해야 합니다.':c.name+'은 과학 중점 과정의 필수 과목입니다. 과학 중점 과정에서는 '+E.courses.filter(item=>item.sciReq).map(item=>item.name).join(' · ')+'을 모두 이수해야 하므로 선택을 취소할 수 없습니다. 일반 과정으로 변경하려면 과학 중점 신청 체크를 해제해 주세요.';
-  if(fixed||unavailable||(pinned&&checked)){
-   const reason=fixed?explainFixed():unavailable?decision.reason:'직접 고정한 과목입니다. 핀을 먼저 해제해 주세요.';
+  if(fixed||unavailable){
+   const reason=fixed?explainFixed():decision.reason;
    check.title=SystemGuides.format(reason);check.setAttribute('aria-description',check.title);
   }
-  const toggle=()=>{if(fixed)return App.toast(explainFixed());if(pinned&&checked)return App.toast('직접 고정한 과목입니다. 이 과목의 핀을 먼저 해제하면 선택을 취소할 수 있습니다.');const r=E.canToggle(current,c.id);r.ok?(recommend?draftSave(r.state):apply(r.state)):App.toast(r.reason);};check.onclick=e=>{e.stopPropagation();toggle();};card.onclick=toggle;card.append(check);
+  const toggle=()=>{if(fixed)return App.toast(explainFixed());const r=E.canToggle(current,c.id);r.ok?(recommend?draftSave(r.state):apply(r.state)):App.toast(r.reason);};check.onclick=e=>{e.stopPropagation();toggle();};card.onclick=toggle;card.append(check);
  }
  const info=courseInfo(c);card.append(info);const right=make('div','course-right-info');right.append(make('div','tag-select-type '+(c.req?'req':'elec'),c.req?'지정':'선택'),make('div','tag-credits',c.cred+'학점'));card.append(right);
- if(!fixed&&!preview&&!recommend&&!termLocked){const pin=make('button','pin-box'+(pinned||fixed?' pinned':'')+(fixed?' locked':''));pin.type='button';pin.setAttribute('aria-disabled',String(fixed));pin.setAttribute('aria-label',c.name+' 고정');pin.setAttribute('aria-pressed',String(pinned||fixed));pin.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.222v6h1.556v-6H18v-2l-2-2z"/></svg>';pin.onclick=e=>{e.stopPropagation();if(fixed){App.toast(c.req?c.name+'은 학교 지정 필수 이수 과목이므로 고정을 해제할 수 없습니다.':c.name+'은 과학 중점 과정에서 반드시 이수하는 기초 과학 과목입니다. 과학 중점을 신청한 동안에는 고정을 해제할 수 없습니다.');return;}if(pinned){draftSave({...current,pinned:recommendationState().pinned.filter(x=>x!==c.id)});return;}let next=current;if(!checked){const r=E.canToggle(current,c.id);if(!r.ok)return App.toast(r.reason);next=r.state;}draftSave({...next,pinned:[...recommendationState().pinned,c.id]});if(!checked)apply(next);};card.append(pin);}
  return card;
 }
 function renderCourses(target,recommend,a=E.analyze(state)){
@@ -3727,11 +3796,10 @@ window.addEventListener('storage',e=>{
  if(e.key===declineKey()){if(hasTrackDecline())trackOffer.dialog?.abort();queueTrackOffer();}
  if(e.key===peerSlotKey(uid))readPeerSlots();
 });
-$('pinResetBtn').onclick=async()=>{if(!recommendationState().pinned.length)return App.toast('이미 모두 초기화되었습니다.');if(await SiteConfirm('선택한 고정 핀을 모두 해제하시겠습니까?')){draftSave({...recommendationState(),pinned:[]});App.toast('고정 핀을 해제했습니다.');}};
 $('resetBtn').onclick=async()=>{
  const current=E.normalize(state),next=E.normalize({});
- if(!recommendationState().pinned.length&&JSON.stringify(current)===JSON.stringify(next))return App.toast('이미 모두 초기화되었습니다.');
- const message='수강연습에서 선택한 선택과목과 고정 핀이 지워집니다. 초기화하시겠습니까?';
+ if(JSON.stringify(current)===JSON.stringify(next))return App.toast('이미 모두 초기화되었습니다.');
+ const message='수강연습에서 선택한 과목이 초기화됩니다. 필수·이수 과목은 유지됩니다. 초기화하시겠습니까?';
  if(!await SiteConfirm(message))return;
  draftSave(next);apply(next);
 };$('validateBtn').onclick=()=>{validation();$('validation').scrollIntoView({block:'nearest',behavior:'smooth'});};
@@ -3793,13 +3861,12 @@ function buildAnswer127(engine,value,prompt,options){
    url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));worker=new Worker(url);
    worker.onmessage=event=>finish(event.data);
    worker.onerror=e=>{e.preventDefault();fail();};
-   timer=setTimeout(()=>finish({ok:false,reason:'계산이 길어져 중단했습니다. 과목을 몇 개 고정하거나 조건을 줄여 주세요.'}),12000);
+   timer=setTimeout(()=>finish({ok:false,reason:'계산이 길어져 중단했습니다. 과목을 먼저 선택하거나 조건을 줄여 주세요.'}),12000);
    worker.postMessage({data,seed,prompt,options});
   }catch{fail();}
  });
 }
 let recommending127=false;
-$('resetRecommendPins').onclick=()=>$('pinResetBtn').click();
 $('recommendForm').onsubmit=async e=>{
  e.preventDefault();
  if(recommending127)return;
@@ -3807,9 +3874,10 @@ $('recommendForm').onsubmit=async e=>{
  const owner=uid,ver=epoch,engine=E,previous=E.normalize(state),oldDraft=recommendationState(),baseline=JSON.stringify([state,oldDraft]);
  const stale=()=>owner!==uid||ver!==epoch||engine!==E||baseline!==JSON.stringify([state,recommendationState()])||prompt!==$('career').value.trim()||exclude!==$('excludeCurrent').checked;
  const selected=E.courses.filter(c=>state.courses.includes(c.id)&&!c.req&&!E.isLocked?.(c.id)&&!(state.sciTrack&&c.sciReq)).map(c=>c.id);
- const pins=oldDraft.pinned.filter(id=>!E.isLocked?.(id));
- const options={excluded:exclude?selected.filter(id=>!pins.includes(id)):[]};
- const base={...previous,pinned:[...new Set([...pins,...(exclude?[]:selected)])]};
+ // Exclude the subject across equivalent semester listings, even for old saved plans.
+ const currentNames=new Set(E.courses.filter(c=>selected.includes(c.id)).map(c=>c.name));
+ const options={excluded:exclude?E.courses.filter(c=>currentNames.has(c.name)&&!c.req&&!E.isLocked?.(c.id)&&!(state.sciTrack&&c.sciReq)).map(c=>c.id):[]};
+ const base={...previous,pinned:exclude?[]:selected};
  recommending127=true;b.disabled=true;b.textContent='추천 중…';box.textContent='학기별 과목과 이수 조건을 확인하고 있습니다.';
  let usedModel=false;
  try{
@@ -3824,13 +3892,13 @@ $('recommendForm').onsubmit=async e=>{
   const result=await buildAnswer127(engine,base,prompt,options);
   if(stale()){if(owner===uid&&ver===epoch)box.textContent='과목표나 입력 조건이 바뀌었습니다. 다시 추천해 주세요.';return;}
   if(!result.ok){box.textContent=(exclude?'현재 선택을 제외한 조건으로는 추천을 완성하지 못했습니다. ':'')+result.reason;return;}
-  const next=E.normalize({...result.state,pinned:previous.pinned.filter(id=>result.state.courses.includes(id))});
+  const next=E.normalize({...result.state,pinned:[]});
   if(!E.analyze(next).valid||base.pinned.some(id=>!next.courses.includes(id))||options.excluded.some(id=>next.courses.includes(id))){
    box.textContent='최신 이수 조건과 일치하지 않아 기존 선택을 유지했습니다.';return;
   }
   const added=E.courses.filter(c=>next.courses.includes(c.id)&&!previous.courses.includes(c.id)&&!c.req);
   if(!added.length){box.textContent='현재 구성이 이미 조건을 충족합니다. 다른 과목을 원하면 제외 옵션을 선택해 주세요.';return;}
-  draftSave({...next,pinned:pins});apply(next);
+  draftSave(next);apply(next);
   const newState=JSON.stringify(state),undo=make('button','','이전 선택으로 되돌리기');undo.type='button';
   undo.onclick=()=>{if(owner===uid&&ver===epoch&&engine===E&&JSON.stringify(state)===newState){draftSave(oldDraft);apply(previous);}};
   const names=added.map(c=>c.name);
@@ -3860,7 +3928,7 @@ async function localGuidance127(question,err){
   return {offline:true,text:note+'현재 총 '+selected.totals.total+'학점입니다. '+(selected.valid?'모의 제출의 필수 조건을 충족합니다.':selected.errors.join('\n'))};
  }
  if(/추천|학과|진로|전공|무슨과목|어떤과목|뭘골|뭐골|선택과목/.test(q)||E.careerMatches(question).length&&/관계|관련|도움|배우|공부|고르|궁금/.test(q)){
-  const result=await buildAnswer127(E,{...state,pinned:recommendationState().pinned},question,{});
+  const result=await buildAnswer127(E,{...state,pinned:state.courses.filter(id=>!E.isLocked?.(id))},question,{});
   const related=E.careerMatches(question);
   if(!result.ok){
    const examples=E.courses.filter(c=>!c.req&&!E.isLocked?.(c.id)&&related.includes(c.name));
@@ -4324,7 +4392,56 @@ $('profileForm').onsubmit=async e=>{
 async function authAction(fn){CourseFeedback.gate($('authSubmit'),true,'로그인 요청을 처리하고 있습니다. 잠시만 기다려 주세요.');CourseFeedback.gate($('googleBtn'),true,'로그인 요청을 처리하고 있습니다. 잠시만 기다려 주세요.');SystemGuides.write($('authError'),'');try{await fn();$('password').value='';$('authDialog').close();}catch(e){SystemGuides.write($('authError'),App.error(e),true);}finally{CourseFeedback.gate($('authSubmit'),false,'로그인 요청을 처리하고 있습니다. 잠시만 기다려 주세요.');CourseFeedback.gate($('googleBtn'),false,'로그인 요청을 처리하고 있습니다. 잠시만 기다려 주세요.');}}
 $('authForm').onsubmit=e=>{e.preventDefault();if($('authSubmit').dataset.blockedReason)return App.toast($('authSubmit').dataset.blockedReason);if(!App.auth)return App.toast('로그인하려면 서버에 연결해야 합니다.');authAction(()=>signup?App.auth.createUserWithEmailAndPassword($('email').value.trim(),$('password').value).then(credential=>App.captureRegistration120(credential)):App.signInEmail($('email').value,$('password').value));};$('googleBtn').onclick=()=>authAction(()=>App.signInGoogle());$('signupToggle').onclick=()=>{signup=!signup;$('authTitle').textContent=signup?'회원가입':'로그인';$('authSubmit').textContent=signup?'가입하기':'로그인';$('signupToggle').textContent=signup?'로그인으로 돌아가기':'새 계정 만들기';$('password').autocomplete=signup?'new-password':'current-password';};$('resetPassword').onclick=async()=>{try{if(!$('email').value)return App.toast('이메일을 입력해주세요.');await App.auth.sendPasswordResetEmail($('email').value.trim());App.toast('비밀번호 재설정 이메일을 요청했습니다. 스팸함도 확인해주세요.');}catch(e){App.toast(App.error(e),false,true);}};
 
-function resetAccount(next){$('career').value='';$('excludeCurrent').checked=false;$('recommendResult').replaceChildren();School123.profile(null);missing123=null;if(slotGesture)slotGesture.abort();globalThis.InquiryPreview?.close();pendingChange=null;profileBusy=false;profileReady=false;inquiryText131.reset();inquiryScroll.reset();inquiryLoaded=false;inquiryKeys.clear();galleryMessages121=[];connectionIssues.clear();renderConnectionIssues();if(serverDialog.open)serverDialog.close();epoch++;saveGeneration++;presenceGeneration++;saving=false;readyForSave=false;for(const id of ['aiInput','inquiryInput','studentName','password'])$(id).value='';$('classNum').value='1';$('studentNum').value='1';$('previewContent').replaceChildren();for(const id of ['profileDialog','previewDialog','authDialog']){if($(id).open)$(id).close();}unsub.forEach(f=>f());unsub=[];if(presence){presence.remove().catch(()=>{});presence=null;}App.releaseImages($('inquiryMessages'));clearTimeout(saveTimer);user=next;uid=next?.uid||'device';profile=App.cache.read('gimpo_v2_profile_'+uid,{})||{};history=[];selectedFiles=[];slots=App.cache.read('gimpo_v2_slots_'+uid,{})||{};sharedSlots=peerSlots(App.cache.read(peerSlotKey(uid),{}));const saved=App.cache.read(stateKey(uid),{});state=loadSelection123(saved.state||{});const cachedDraft=App.cache.read(draftKey());recommendation=cachedDraft?E.normalize(cachedDraft):null;dirty=Boolean(saved.dirty);revision=Number(saved.revision)||0;conflict=false;render();renderSlots();renderHistory();renderFiles();renderInquiryWelcome($('inquiryMessages'));$('profileLabel').textContent=next?currentName():'기기 내 연습';$('authBtn').textContent=App.isMember(next)?'로그아웃':'로그인';$('profileBtn').hidden=!next;$('dashboardBanner').hidden=false;const account=$('accountIdentity');account.hidden=!next?.email;account.textContent=next?.email?'계정: '+next.email:'';account.title=account.textContent;scheduleAccountLayout();SystemGuides.write($('saveStatus'),dirty?'기기 변경 불러옴':'기기 저장');}
+function resumeStudent141(account){
+ if(App.studioPreview)return;
+ const site=document.documentElement.dataset.courseSite==='secundus'?'CourseSecundus':'CoursePrimus';
+ const box=i=>$(i===0?'aiMessages':i===4?'inquiryMessages':'panel-'+i);
+ const rememberGrade=()=>{try{localStorage.setItem('gimpo.lastCourse141',site);}catch{}};
+ rememberGrade();
+ const terms=()=>[...$('courseList').querySelectorAll('.accordion')];
+ const M=PageMemory141,positions={};
+ window.removeEventListener('course-tab-visible',resumeStudent141.switchTab);
+ resumeStudent141.switchTab=()=>{
+  const tab=CourseUI.requestedTab;
+  M.scroll(box(tab),positions[tab]);
+  delete positions[tab];
+ };
+ window.addEventListener('course-tab-visible',resumeStudent141.switchTab);
+ M.start({user:account,site,
+  read(){
+   const tab=CourseUI.requestedTab;
+   const data={tab,mask:terms().reduce((m,el,i)=>el.classList.contains('open')?m|(1<<i):m,0)};
+   for(let i=0;i<5;i++){
+    const el=box(i);
+    if(!el)continue;
+    const pos=M.offset(el);
+    if(pos)data['p'+i]=pos;
+    else if(positions[i])data['p'+i]=positions[i];
+    else if(el.scrollTop>0)data['p'+i]=[0,Math.round(el.scrollTop)];
+   }
+   return data;
+  },
+  show(data,live,replay){
+   const tab=[0,1,2,3,4].includes(data?.tab)?data.tab:2;
+   terms().forEach((el,i)=>{
+    const open=Boolean(data?.mask&(1<<i));
+    const title=el.querySelector('.accordion-header'),wrap=el.querySelector('.accordion-content');
+    el.classList.toggle('open',open);title.setAttribute('aria-expanded',String(open));
+    title.querySelector('.icon').textContent=open?'▲':'▼';
+    wrap.hidden=!open;wrap.inert=!open;wrap.style.maxHeight=open?'none':'0';
+   });
+   for(let i=0;i<5;i++){
+    box(i).scrollTop=0;
+    positions[i]=data?.['p'+i];
+   }
+   CourseUI.selectTab(tab);
+   delete positions[tab];
+   if(data)replay(()=>{if(CourseUI.requestedTab===tab)M.scroll(box(tab),data['p'+tab]);});
+  }
+ });
+}
+
+function resetAccount(next){PageMemory141.stop();$('career').value='';$('excludeCurrent').checked=false;$('recommendResult').replaceChildren();School123.profile(null);missing123=null;if(slotGesture)slotGesture.abort();globalThis.InquiryPreview?.close();pendingChange=null;profileBusy=false;profileReady=false;inquiryText131.reset();inquiryScroll.reset();inquiryLoaded=false;inquiryKeys.clear();galleryMessages121=[];connectionIssues.clear();renderConnectionIssues();if(serverDialog.open)serverDialog.close();epoch++;saveGeneration++;presenceGeneration++;saving=false;readyForSave=false;for(const id of ['aiInput','inquiryInput','studentName','password'])$(id).value='';$('classNum').value='1';$('studentNum').value='1';$('previewContent').replaceChildren();for(const id of ['profileDialog','previewDialog','authDialog']){if($(id).open)$(id).close();}unsub.forEach(f=>f());unsub=[];if(presence){presence.remove().catch(()=>{});presence=null;}App.releaseImages($('inquiryMessages'));clearTimeout(saveTimer);user=next;uid=next?.uid||'device';profile=App.cache.read('gimpo_v2_profile_'+uid,{})||{};history=[];selectedFiles=[];slots=App.cache.read('gimpo_v2_slots_'+uid,{})||{};sharedSlots=peerSlots(App.cache.read(peerSlotKey(uid),{}));const saved=App.cache.read(stateKey(uid),{});state=loadSelection123(saved.state||{});const cachedDraft=App.cache.read(draftKey());recommendation=cachedDraft?E.normalize(cachedDraft):null;dirty=Boolean(saved.dirty);revision=Number(saved.revision)||0;conflict=false;render();renderSlots();renderHistory();renderFiles();renderInquiryWelcome($('inquiryMessages'));$('profileLabel').textContent=next?currentName():'기기 내 연습';$('authBtn').textContent=App.isMember(next)?'로그아웃':'로그인';$('profileBtn').hidden=!next;$('dashboardBanner').hidden=false;const account=$('accountIdentity');account.hidden=!next?.email;account.textContent=next?.email?'계정: '+next.email:'';account.title=account.textContent;scheduleAccountLayout();SystemGuides.write($('saveStatus'),dirty?'기기 변경 불러옴':'기기 저장');resumeStudent141(next);}
 async function connect(next,{retry=false}={}){
  profileReady=false;
  if(!retry||user?.uid!==next?.uid)aiSessionMessages=[];
