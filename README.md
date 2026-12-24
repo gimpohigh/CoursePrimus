@@ -1,6 +1,6 @@
 # 김포고 선택과목 안내
 
-[과목 선택 사이트](https://gimpohigh.github.io/course/) · [담당자 문의함](https://gimpohigh.github.io/reportchat/)
+[1학년 과목 선택](https://gimpohigh.github.io/CoursePrimus/) · [2학년 과목 선택](https://gimpohigh.github.io/CourseSecundus/) · [담당자 문의함](https://gimpohigh.github.io/ReportChat/)
 
 사이트는 GitHub Pages에서 열립니다. 로그인, 과목 선택, 저장 슬롯, 문의, 채팅 기록, 실시간 접속자 집계는 기존 Firebase 프로젝트의 Authentication과 Realtime Database를 사용합니다.
 
