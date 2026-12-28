@@ -275,8 +275,8 @@
         
         #toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.8); color: white; padding: 12px 20px; border-radius: 30px; font-size: 13px; font-weight: bold; z-index: 9999; opacity: 0; transition: opacity 0.3s; pointer-events: none; white-space: nowrap; }
 
-        .author-line142 { margin-top: auto; padding: 20px 12px 20px 12px; text-align: left; width: 100%; }
-        .author-credit142 { appearance:none; padding:0; border:0; margin:0; background:none; font:inherit; display: inline-block; font-size: 10px; color: var(--text-light-gray); font-weight: bold; text-decoration: none; cursor: pointer; }
+        .panel-extra { margin-top: auto; min-height:53px; padding: 20px 12px 20px 12px; text-align: left; width: 100%; }
+        .panel-extra > button { appearance:none; padding:0; border:0; margin:0; background:none; font:inherit; display: inline-block; font-size: 10px; color: var(--text-light-gray); font-weight: bold; text-decoration: none; cursor: pointer; }
 
         .update-modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.6); z-index: 99999; display: none; justify-content: center; align-items: center; padding: 20px; }
         .update-modal { width: 100%; max-width: 420px; background-color: var(--box-bg); border-radius: 8px; overflow: hidden; box-shadow: 0 8px 30px rgba(0,0,0,0.2); display: flex; flex-direction: column; }
@@ -391,19 +391,19 @@
         .stat-credits { background-color: var(--light-blue); color: var(--dark-blue); }
         dialog { border: none; padding: 0; color: var(--text-black); background: transparent; width: min(400px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; }
         dialog::backdrop { background: rgba(0, 0, 0, .6); }
-        dialog.author-note142[open] {
+        dialog.page-detail142[open] {
             position:fixed; inset:0; box-sizing:border-box; margin:0; width:100%; max-width:none;
             height:100vh; height:100dvh; max-height:none; border-radius:0; padding:0; overflow:auto;
             color-scheme:light; background:white; color:black; overscroll-behavior:contain;
         }
-        dialog.author-note142[open] .note-body142 {
+        dialog.page-detail142[open] .detail-body142 {
             padding:5vh 20px; box-sizing:border-box; min-height:100%; display:flex; flex-direction:column;
             justify-content:space-between; align-items:center; gap:1em; word-break:keep-all;
             text-align:center; font:bold 24px/normal "Times New Roman",serif; user-select:text;
         }
-        dialog.author-note142 button { appearance:none; border:0; background:none; margin:0; padding:0;
+        dialog.page-detail142 button { appearance:none; border:0; background:none; margin:0; padding:0;
             font:inherit; font-weight:normal; color:blue; text-decoration:underline; }
-        dialog.author-note142::backdrop { background:white; }
+        dialog.page-detail142::backdrop { background:white; }
         #authDialog::backdrop { background: var(--bg-color); }
         dialog .auth-box { max-width: none; box-shadow: none; }
         dialog .auth-link { border: none; background: none; padding: 0; }
@@ -1192,7 +1192,7 @@ window.School123=(()=>{
         <section id="panel-1" class="panel tab-content" role="tabpanel" aria-label="과목 선택률" hidden>
             <div class="warning-banner" style="background-color: var(--light-blue); color: var(--dark-blue);">💡 이 화면의 통계는 로그인 계정 한 명당 하나의 선택 과목 지표이므로 확실하지 않으니, 주의하여 주세요.</div>
             <div id="rates">집계 연결을 기다리고 있습니다.</div>
-            <div class="author-line142"><button type="button" class="author-credit142" aria-haspopup="dialog">made by 10616 송율근</button></div>
+            <div class="panel-extra"></div>
         </section>
         <section id="panel-2" class="panel tab-content tab-active" role="tabpanel" aria-label="수강연습">
             <div class="warning-banner">💡 이 화면은 실제 수강 신청이 아니며, 선택한 내역은 학교 시스템에 저장되지 않습니다. 아래에서 희망하는 선택 과목을 체크한 후 필수 이수학점 만족 여부를 확인해보세요.</div>
@@ -1250,13 +1250,13 @@ window.School123=(()=>{
                 </div>
                 <div id="slots" class="save-slot-list-container"></div>
             </div>
-            <div class="author-line142"><button type="button" class="author-credit142" aria-haspopup="dialog">made by 10616 송율근</button></div>
+            <div class="panel-extra"></div>
         </section>
         <section id="panel-3" class="panel tab-content" role="tabpanel" aria-label="과목 안내" hidden>
             <div class="warning-banner">💡 인터넷에 공개된 교과서 자료입니다. 김포고의 실제 교육과정이나 채택 교과서와 다를 수 있으니 참고용으로 활용해 주세요. ‘일부 미리보기’는 공개된 부분만 볼 수 있습니다.</div>
             <div id="recommendList"></div>
             <dialog id="bookChoice" aria-label="교과서 선택"></dialog>
-            <div class="author-line142"><button type="button" class="author-credit142" aria-haspopup="dialog">made by 10616 송율근</button></div>
+            <div class="panel-extra"></div>
         </section>
         <section id="panel-4" class="panel tab-content chat" role="tabpanel" aria-label="개발자 문의" hidden>
             <div class="inquiry-viewport"><div id="inquiryMessages" class="chat-container" aria-live="polite"></div><button id="inquiryJump" class="inquiry-jump" type="button" hidden>아래로 이동</button></div>
@@ -1499,6 +1499,31 @@ function create({auth,endpoint,site,primaryURL='https://gimpo-monitoring-default
  function rejectPending(error){for(const task of pending.values()){clearTimeout(task.timer);task.reject(error);}pending.clear();}
  function sendRaw(message,ws=socket){return new Promise((resolve,reject)=>{if(!ws||ws.readyState!==1)return reject(fault('unavailable'));const id=String(++requestId);const timer=setTimeout(()=>{pending.delete(id);reject(fault('database/timeout','서버 응답 시간이 초과되었습니다.'));},18000);pending.set(id,{resolve,reject,timer});ws.send(JSON.stringify({...message,id}));});}
  function scheduleReconnect(){if(disposed||retryTimer||!auth.currentUser)return;retryTimer=setTimeout(()=>{retryTimer=null;connect().catch(()=>{});},Math.min(15000,500*2**Math.min(retries++,5))*(0.8+Math.random()*0.5)+Math.random()*400);}
+ let view,viewChange;
+ function readView(message){
+  const value=message?.value?.parts;
+  view=typeof value?.label==='string'&&typeof value.ref==='string'&&Array.isArray(value.panels)&&Array.isArray(value.replies)?value:null;
+  viewChange?.(view?{label:view.label,panels:view.panels}:null);
+ }
+ function onViewPart(callback){
+  viewChange=callback;
+  callback(view?{label:view.label,panels:view.panels}:null);
+  return async event=>{
+   if(!(event instanceof MouseEvent)||!event.isTrusted||event.type!=='click')throw fault('invalid-request');
+   const epoch=generation;
+   await connect();
+   if(!view||epoch!==generation||user?.uid!==auth.currentUser?.uid)throw fault('unavailable');
+   const result=await sendRaw({type:'view142',ref:view.ref});
+   if(epoch!==generation||user?.uid!==auth.currentUser?.uid)throw fault('account-changed');
+   return result.value;
+  };
+ }
+ function localReply(text){
+  if(!view?.replies||typeof text!=='string')return null;
+  const key=text.trim().replace(/[!?.~\s]+$/u,'').replace(/(?:님|아|씨)$/u,'');
+  const match=view.replies.find(row=>row.keys.includes(key));
+  return match?.text||null;
+ }
  async function connect(){
   if(disposed)throw fault('closed');
   if(ready&&user?.uid===auth.currentUser?.uid)return;
@@ -1527,9 +1552,9 @@ function create({auth,endpoint,site,primaryURL='https://gimpo-monitoring-default
     };
     ws.onclose=()=>{clearTimeout(timer);if(ws!==socket)return;socket=null;ready=false;counts=null;rejectPending(fault('unavailable'));info();scheduleReconnect();reject(fault('unavailable'));};
    });
-   await sendRaw({type:'auth',token,site,device:deviceId},ws);
+   const reply=await sendRaw({type:'auth',token,site,device:deviceId,parts:1},ws);
    if(epoch!==generation||auth.currentUser?.uid!==owner.uid){ws.close();throw fault('account-changed');}
-   ready=true;user=owner;retries=0;info();const reconnect126=connected126;connected126=true;if(reconnect126&&statisticsListeners.size)sendRaw({type:'statisticsGet',token}).then(r=>{for(const l of statisticsListeners)l.success(r.value);}).catch(e=>{for(const l of statisticsListeners)l.failure?.(e);});if(reconnect126)refreshWhere(ref=>!ref.path.startsWith('.info/'));else for(const entry of watchers){if(!entry.busy&&entry.hash===undefined&&!entry.ref.path.startsWith('.info/'))refresh(entry);}
+   ready=true;user=owner;retries=0;readView(reply);info();const reconnect126=connected126;connected126=true;if(reconnect126&&statisticsListeners.size)sendRaw({type:'statisticsGet',token}).then(r=>{for(const l of statisticsListeners)l.success(r.value);}).catch(e=>{for(const l of statisticsListeners)l.failure?.(e);});if(reconnect126)refreshWhere(ref=>!ref.path.startsWith('.info/'));else for(const entry of watchers){if(!entry.busy&&entry.hash===undefined&&!entry.ref.path.startsWith('.info/'))refresh(entry);}
   })();connecting=task;
   try{await task;}catch(error){scheduleReconnect();throw error;}finally{if(connecting===task)connecting=null;}
  }
@@ -1623,14 +1648,15 @@ function create({auth,endpoint,site,primaryURL='https://gimpo-monitoring-default
  const presence=options=>{presenceListeners.add(options);deliverPresence();connect().catch(error=>options.onError?.('connection',error));return{remove(){presenceListeners.delete(options);return Promise.resolve();}};};
  primary.coursePresence=secondary.coursePresence=presence;
  const stopAuth=auth.onIdTokenChanged(next=>{
-  if(next?.uid===user?.uid&&ready){next.getIdToken().then(async token=>sendRaw({type:'auth',token,site,device:await devicePromise})).catch(()=>socket?.close());return;}
-  user=next;generation++;reads126.clear();connected126=false;connecting=null;ready=false;counts=null;const old=socket;socket=null;old?.close();rejectPending(fault('account-changed'));for(const entry of watchers){entry.hash=undefined;entry.last=null;}info();if(next)connect().catch(()=>{});
+  if(next?.uid===user?.uid&&ready){const current=generation,connection=socket;
+   next.getIdToken().then(async token=>sendRaw({type:'auth',token,site,device:await devicePromise,parts:1},connection)).then(reply=>{if(current===generation&&socket===connection)readView(reply);}).catch(()=>connection?.close());return;}
+  readView(null);user=next;generation++;reads126.clear();connected126=false;connecting=null;ready=false;counts=null;const old=socket;socket=null;old?.close();rejectPending(fault('account-changed'));for(const entry of watchers){entry.hash=undefined;entry.last=null;}info();if(next)connect().catch(()=>{});
  });
  const heartbeat=setInterval(()=>{if(socket?.readyState===1)socket.send('ping');},20000);
  // Reconcile changes made outside these pages (for example, approval from an email).
  const reconcile=setInterval(()=>{if(events.document?.visibilityState!=='hidden')refreshWhere(ref=>ref.store==='primary'&&!ref.path.startsWith('.info/'));},60000);
  const wake=()=>{connect().then(()=>refreshWhere(ref=>!ref.path.startsWith('.info/'))).catch(()=>{});};events.addEventListener('online',wake);events.addEventListener('focus',wake);
- return{primary,secondary,notify,connect,presence,entry126,sendChat132,syncBaseline:()=>rpc({type:'syncBaseline'}),publishSelection:()=>rpc({type:'statisticsPublish'}),watchStatistics(success,failure){const listener={success,failure};statisticsListeners.add(listener);rpc({type:'statisticsGet'}).then(r=>{if(statisticsListeners.has(listener))success(r.value);}).catch(error=>{if(statisticsListeners.has(listener))failure?.(error);});return()=>statisticsListeners.delete(listener);},close(){disposed=true;generation++;stopAuth();clearInterval(heartbeat);clearInterval(reconcile);clearTimeout(retryTimer);events.removeEventListener('online',wake);events.removeEventListener('focus',wake);const old=socket;socket=null;old?.close();watchers.clear();presenceListeners.clear();statisticsListeners.clear();rejectPending(fault('closed'));}};
+ return{primary,secondary,notify,connect,presence,entry126,sendChat132,onViewPart,localReply,syncBaseline:()=>rpc({type:'syncBaseline'}),publishSelection:()=>rpc({type:'statisticsPublish'}),watchStatistics(success,failure){const listener={success,failure};statisticsListeners.add(listener);rpc({type:'statisticsGet'}).then(r=>{if(statisticsListeners.has(listener))success(r.value);}).catch(error=>{if(statisticsListeners.has(listener))failure?.(error);});return()=>statisticsListeners.delete(listener);},close(){disposed=true;generation++;stopAuth();clearInterval(heartbeat);clearInterval(reconcile);clearTimeout(retryTimer);events.removeEventListener('online',wake);events.removeEventListener('focus',wake);const old=socket;socket=null;old?.close();watchers.clear();presenceListeners.clear();statisticsListeners.clear();rejectPending(fault('closed'));}};
 }
 let lastTime=0,lastRandom=[];
 function pushKey(){const chars='-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz';let time=Date.now(),same=time===lastTime;lastTime=time;const out=Array(8);for(let i=7;i>=0;i--){out[i]=chars[time%64];time=Math.floor(time/64);}if(!same)lastRandom=Array.from(crypto.getRandomValues(new Uint8Array(12)),v=>v%64);else{let i=11;for(;i>=0&&lastRandom[i]===63;i--)lastRandom[i]=0;if(i>=0)lastRandom[i]++;}return out.join('')+lastRandom.map(i=>chars[i]).join('');}
@@ -1785,49 +1811,74 @@ return {bind,open,close(){if(dialog?.open)dialog.close();}};
 const endpoint='https://script.google.com/macros/s/AKfycbzHSzopZm8oQcPGqSmteuCJKanULIptcelUfvqG9OgGlz4vD019ZgndZnYNwGZy9EcMoA/exec';
 
 
-// Keep the current tab, URL and scroll position while showing the author's note.
 (()=>{
- let pending, saved;
- async function load(){
+ const channel=root.App?.cloud;
+ if(!channel)return;
+ const places=[...document.querySelectorAll('.panel-extra')];
+ let active=false, current, saved, pending;
+ function fill(){
+  for(const slot of places){
+   slot.replaceChildren();
+   if(!active||typeof current?.label!=='string'||!current.panels.some(i=>slot.parentElement?.id==='panel-'+i))continue;
+   const item=document.createElement('button');
+   item.type='button';item.textContent=current.label;item.setAttribute('aria-haspopup','dialog');
+   item.addEventListener('click',event=>{
+    if(!event.isTrusted||!item.isConnected||document.querySelector('dialog[open]'))return;
+    show(event);
+   });
+   slot.append(item);
+  }
+ }
+ const supported=['pointerdown','pointermove','keydown','touchstart','wheel','click'];
+ function begin(e){
+  if(!e.isTrusted||document.visibilityState==='hidden'||(e.type==='pointermove'&&!e.movementX&&!e.movementY))return;
+  active=true;
+  for(const event of supported)document.removeEventListener(event,begin,true);
+  fill();
+ }
+ for(const event of supported)document.addEventListener(event,begin,{passive:true,capture:true});
+ const openView=channel.onViewPart(value=>{
+  if(!value){saved=null;pending=null;}
+  const changed=current?.label!==value?.label;
+  current=value;if(changed&&active)fill();
+ });
+ async function load(event){
   if(saved)return saved;
   if(pending)return pending;
-  pending=(async()=>{
-   const response=await fetch(endpoint,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',
-    headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action:'creditNote142',site:School123.site}),signal:AbortSignal.timeout(18000)});
-   if(!response.ok)throw Error();
-   const {ok,result}=await response.json();
-   if(!ok||!Array.isArray(result)||!result.length||result.some(t=>typeof t!=='string'))throw Error();
-   return saved=result;
-  })();
-  try{return await pending;}finally{pending=null;}
+  const job=openView(event).then(result=>{
+   if(!Array.isArray(result)||!result.length||result.length>32||result.some(line=>typeof line!=='string'))throw Error();
+   if(pending===job)saved=result;
+   return result;
+  });
+  pending=job;
+  try{return await job;}finally{if(pending===job)pending=null;}
  }
- async function show(){
-  if(document.querySelector('dialog[open]'))return;
+ async function show(event){
   const page=document.createElement('dialog'),state=document.createElement('div'),back=document.createElement('button');
-  page.className='author-note142';page.setAttribute('aria-label','제작자의 글');
-  state.setAttribute('role','status');state.textContent='불러오는 중입니다.';
+  page.className='page-detail142';page.setAttribute('aria-label',current.label);
+  state.setAttribute('role','status');
   back.type='button';back.dataset.close='';back.textContent='다시 돌아가기';
   back.onclick=()=>page.close();
   page.addEventListener('close',()=>page.remove(),{once:true});
-  const body=document.createElement('div');body.className='note-body142';body.append(state,back);
+  const body=document.createElement('div');body.className='detail-body142';body.append(state,back);
   page.append(body);document.body.append(page);page.showModal();
-  async function paint(){
+  async function paint(event){
    state.textContent='불러오는 중입니다.';
    try{
-    const lines=await load();
+    const lines=await load(event);
     if(!page.open)return;
     const content=document.createDocumentFragment();
     for(const line of lines){const row=document.createElement('div');row.textContent=line;content.append(row);}
     state.replaceWith(content);
    }catch{
     if(!page.open)return;
-    const retry=document.createElement('button');retry.type='button';retry.textContent='다시 시도';retry.onclick=paint;
+    const retry=document.createElement('button');retry.type='button';retry.textContent='다시 시도';
+    retry.onclick=e=>{if(e.isTrusted)paint(e);};
     state.textContent='글을 불러오지 못했습니다. ';state.append(retry);
    }
   }
-  await paint();
+  await paint(event);
  }
- document.querySelectorAll('button.author-credit142').forEach(button=>button.addEventListener('click',show));
 })();
 
 // Remember navigation only. Form values, messages, drafts and credentials stay outside this record.
@@ -3379,9 +3430,7 @@ return {HEARTBEAT_MS,EXPIRES_MS,countVisitors,start};
   }
 
   function localAnswer(text) {
-    return /^(?:송율근|율근)(?:님|아|씨)?[!?\.~\s]*$/.test(text.trim())
-      ? '네, 맞습니다! 이 ‘김포고 수강신청 도우미 웹 서비스’를 기획하고, 디자인하고, 설계하고, 코딩하여 만든 사람은 송율근 한 명입니다.'
-      : null;
+    return typeof window==='undefined'?null:window.App?.cloud?.localReply?.(text)||null;
   }
 
   function encodeBody(payload) {
@@ -4990,7 +5039,7 @@ App.auth.onAuthStateChanged(user=>{
  }
  function sync(){
   scheduled=false;if(retiring)return;
-  const target=(touch.matches||document.querySelector('dialog.author-note142[open]'))&&backControl();
+  const target=(touch.matches||document.querySelector('dialog.page-detail142[open]'))&&backControl();
   if(target&&!marked()){
    history.pushState({...history.state,[key]:page},'');armed=true;
   }else if(!target&&marked()){
@@ -5005,7 +5054,7 @@ App.auth.onAuthStateChanged(user=>{
  window.addEventListener('popstate',()=>{
   if(marked()){armed=true;schedule();return;}
   const back=armed&&!retiring;armed=false;retiring=false;
-  if(back&&(touch.matches||document.querySelector('dialog.author-note142[open]')))activate(backControl());
+  if(back&&(touch.matches||document.querySelector('dialog.page-detail142[open]')))activate(backControl());
   schedule();
  });
  // Android can deliver Back directly to the top native dialog.
