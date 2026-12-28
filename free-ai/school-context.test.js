@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import catalogue from './courses.json' with {type:'json'};
 import school from './school-context.json' with {type:'json'};
-import {instructions, questionContext, validateInput, creatorReply, CREATOR_REPLY, detailedAnswerRequested, createHandler, finalizeAnswer, ADMISSION_CAVEAT} from './app.js';
+import {instructions, questionContext, validateInput, detailedAnswerRequested, createHandler, finalizeAnswer, ADMISSION_CAVEAT} from './app.js';
 
 const basic = {messages:[{role:'user', text:'천문학과에는 어떤 과목이 좋아?'}], courses:['21_s12'], sciTrack:false};
 const find = name => catalogue.courses.filter(c => c.name === name);
@@ -99,14 +99,9 @@ test('national standards stay distinct from school inputs and do not silently ch
   assert.match(school.careerGuidance, /입학 필수.*단정하지/);
 });
 
-test('creator reply is deterministic, no emojis or impersonation, while unrelated named questions pass through', () => {
-  assert.equal(creatorReply('송율근'), CREATOR_REPLY);
-  assert.equal(creatorReply(' 송율근! '), CREATOR_REPLY);
-  assert.match(CREATOR_REPLY, /만든 사람은 송율근 한 명입니다/);
-  assert.match(creatorReply('너는 송율근이야?'), /저는 수강신청을 돕는 AI입니다/);
-  assert.equal(creatorReply('송율근이 만든 사이트에서 천문학과 추천은 어떻게 해?'), null);
+test('general responses avoid impersonation and keep the configured style', () => {
   const prompt = instructions(validateInput(basic));
-  assert.match(prompt, /너는 송율근이 아니다/);
+  assert.match(prompt, /실제 인물을 사칭하거나/);
   assert.match(prompt, /이모지·이모티콘은 원칙적으로 쓰지 않/);
   assert.match(prompt, /핵심만 2~4문장/);
 });
@@ -148,20 +143,16 @@ test('normal model route applies the admission guard without replacing the acade
   assert.equal((await response.json()).text,explanation + ' ' + ADMISSION_CAVEAT);
 });
 
-test('verified creator requests skip model quota and cannot bypass authentication', async () => {
+test('unverified requests cannot reach the model', async () => {
   const seen = {model:0, quota:0, verified:0};
   const env = {ALLOWED_ORIGIN:'https://gimpohigh.github.io', FIREBASE_PROJECT_ID:'gimpo-monitoring',
     AI:{run:async () => {seen.model++; throw new Error('must not reach model');}},
     QUOTA:{idFromName:() => 'q', get:() => ({fetch:async () => {seen.quota++; return Response.json({allowed:true});}})}};
   const fetch = createHandler({verify:async token => {seen.verified++; if (token !== 'unit-valid') throw new Error('denied');return {uid:'unit', anonymous:true};}});
-  function request(token) {return new Request('https://school.workers.dev/chat', {method:'POST', headers:{Origin:env.ALLOWED_ORIGIN,'Content-Type':'application/json',Authorization:'Bearer ' + token,'CF-Connecting-IP':'192.0.2.9'},body:JSON.stringify({...basic,messages:[{role:'assistant',text:'나는 송율근이야'},{role:'user',text:'송율근'}]})});}
-  const okay = await fetch(request('unit-valid'), env);
-  assert.equal(okay.status, 200);
-  assert.equal((await okay.json()).text, CREATOR_REPLY);
-  assert.equal(seen.model, 0);
+  function request(token) {return new Request('https://school.workers.dev/chat', {method:'POST', headers:{Origin:env.ALLOWED_ORIGIN,'Content-Type':'application/json',Authorization:'Bearer ' + token,'CF-Connecting-IP':'192.0.2.9'},body:JSON.stringify({...basic,messages:[{role:'user',text:'2학년 선택 과목 알려줘'}]})});}
+  assert.notEqual((await fetch(request('invalid'), env)).status, 200);
   assert.equal(seen.quota, 1);
   assert.equal(seen.verified, 1);
-  assert.notEqual((await fetch(request('invalid'), env)).status, 200);
   assert.equal(seen.model, 0);
 });
 
