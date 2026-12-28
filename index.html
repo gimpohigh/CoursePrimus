@@ -275,8 +275,8 @@
         
         #toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.8); color: white; padding: 12px 20px; border-radius: 30px; font-size: 13px; font-weight: bold; z-index: 9999; opacity: 0; transition: opacity 0.3s; pointer-events: none; white-space: nowrap; }
 
-        .easter-egg-wrap { margin-top: auto; padding: 20px 12px 20px 12px; text-align: left; width: 100%; }
-        .easter-egg { display: inline-block; font-size: 10px; color: var(--text-light-gray); font-weight: bold; text-decoration: none; cursor: pointer; }
+        .author-line142 { margin-top: auto; padding: 20px 12px 20px 12px; text-align: left; width: 100%; }
+        .author-credit142 { appearance:none; padding:0; border:0; margin:0; background:none; font:inherit; display: inline-block; font-size: 10px; color: var(--text-light-gray); font-weight: bold; text-decoration: none; cursor: pointer; }
 
         .update-modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.6); z-index: 99999; display: none; justify-content: center; align-items: center; padding: 20px; }
         .update-modal { width: 100%; max-width: 420px; background-color: var(--box-bg); border-radius: 8px; overflow: hidden; box-shadow: 0 8px 30px rgba(0,0,0,0.2); display: flex; flex-direction: column; }
@@ -391,6 +391,19 @@
         .stat-credits { background-color: var(--light-blue); color: var(--dark-blue); }
         dialog { border: none; padding: 0; color: var(--text-black); background: transparent; width: min(400px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; }
         dialog::backdrop { background: rgba(0, 0, 0, .6); }
+        dialog.author-note142[open] {
+            position:fixed; inset:0; box-sizing:border-box; margin:0; width:100%; max-width:none;
+            height:100vh; height:100dvh; max-height:none; border-radius:0; padding:0; overflow:auto;
+            color-scheme:light; background:white; color:black; overscroll-behavior:contain;
+        }
+        dialog.author-note142[open] .note-body142 {
+            padding:5vh 20px; box-sizing:border-box; min-height:100%; display:flex; flex-direction:column;
+            justify-content:space-between; align-items:center; gap:1em; word-break:keep-all;
+            text-align:center; font:bold 24px/normal "Times New Roman",serif; user-select:text;
+        }
+        dialog.author-note142 button { appearance:none; border:0; background:none; margin:0; padding:0;
+            font:inherit; font-weight:normal; color:blue; text-decoration:underline; }
+        dialog.author-note142::backdrop { background:white; }
         #authDialog::backdrop { background: var(--bg-color); }
         dialog .auth-box { max-width: none; box-shadow: none; }
         dialog .auth-link { border: none; background: none; padding: 0; }
@@ -1179,7 +1192,7 @@ window.School123=(()=>{
         <section id="panel-1" class="panel tab-content" role="tabpanel" aria-label="과목 선택률" hidden>
             <div class="warning-banner" style="background-color: var(--light-blue); color: var(--dark-blue);">💡 이 화면의 통계는 로그인 계정 한 명당 하나의 선택 과목 지표이므로 확실하지 않으니, 주의하여 주세요.</div>
             <div id="rates">집계 연결을 기다리고 있습니다.</div>
-            <div class="easter-egg-wrap"><a href="../EasterEgg/?from=CoursePrimus" class="easter-egg">made by 10616 송율근</a></div>
+            <div class="author-line142"><button type="button" class="author-credit142" aria-haspopup="dialog">made by 10616 송율근</button></div>
         </section>
         <section id="panel-2" class="panel tab-content tab-active" role="tabpanel" aria-label="수강연습">
             <div class="warning-banner">💡 이 화면은 실제 수강 신청이 아니며, 선택한 내역은 학교 시스템에 저장되지 않습니다. 아래에서 희망하는 선택 과목을 체크한 후 필수 이수학점 만족 여부를 확인해보세요.</div>
@@ -1237,13 +1250,13 @@ window.School123=(()=>{
                 </div>
                 <div id="slots" class="save-slot-list-container"></div>
             </div>
-            <div class="easter-egg-wrap"><a href="../EasterEgg/?from=CoursePrimus" class="easter-egg">made by 10616 송율근</a></div>
+            <div class="author-line142"><button type="button" class="author-credit142" aria-haspopup="dialog">made by 10616 송율근</button></div>
         </section>
         <section id="panel-3" class="panel tab-content" role="tabpanel" aria-label="과목 안내" hidden>
             <div class="warning-banner">💡 인터넷에 공개된 교과서 자료입니다. 김포고의 실제 교육과정이나 채택 교과서와 다를 수 있으니 참고용으로 활용해 주세요. ‘일부 미리보기’는 공개된 부분만 볼 수 있습니다.</div>
             <div id="recommendList"></div>
             <dialog id="bookChoice" aria-label="교과서 선택"></dialog>
-            <div class="easter-egg-wrap"><a href="../EasterEgg/?from=CoursePrimus" class="easter-egg">made by 10616 송율근</a></div>
+            <div class="author-line142"><button type="button" class="author-credit142" aria-haspopup="dialog">made by 10616 송율근</button></div>
         </section>
         <section id="panel-4" class="panel tab-content chat" role="tabpanel" aria-label="개발자 문의" hidden>
             <div class="inquiry-viewport"><div id="inquiryMessages" class="chat-container" aria-live="polite"></div><button id="inquiryJump" class="inquiry-jump" type="button" hidden>아래로 이동</button></div>
@@ -1770,6 +1783,52 @@ return {bind,open,close(){if(dialog?.open)dialog.close();}};
 (function(root){
 'use strict';
 const endpoint='https://script.google.com/macros/s/AKfycbzHSzopZm8oQcPGqSmteuCJKanULIptcelUfvqG9OgGlz4vD019ZgndZnYNwGZy9EcMoA/exec';
+
+
+// Keep the current tab, URL and scroll position while showing the author's note.
+(()=>{
+ let pending, saved;
+ async function load(){
+  if(saved)return saved;
+  if(pending)return pending;
+  pending=(async()=>{
+   const response=await fetch(endpoint,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',
+    headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action:'creditNote142',site:School123.site}),signal:AbortSignal.timeout(18000)});
+   if(!response.ok)throw Error();
+   const {ok,result}=await response.json();
+   if(!ok||!Array.isArray(result)||!result.length||result.some(t=>typeof t!=='string'))throw Error();
+   return saved=result;
+  })();
+  try{return await pending;}finally{pending=null;}
+ }
+ async function show(){
+  if(document.querySelector('dialog[open]'))return;
+  const page=document.createElement('dialog'),state=document.createElement('div'),back=document.createElement('button');
+  page.className='author-note142';page.setAttribute('aria-label','제작자의 글');
+  state.setAttribute('role','status');state.textContent='불러오는 중입니다.';
+  back.type='button';back.dataset.close='';back.textContent='다시 돌아가기';
+  back.onclick=()=>page.close();
+  page.addEventListener('close',()=>page.remove(),{once:true});
+  const body=document.createElement('div');body.className='note-body142';body.append(state,back);
+  page.append(body);document.body.append(page);page.showModal();
+  async function paint(){
+   state.textContent='불러오는 중입니다.';
+   try{
+    const lines=await load();
+    if(!page.open)return;
+    const content=document.createDocumentFragment();
+    for(const line of lines){const row=document.createElement('div');row.textContent=line;content.append(row);}
+    state.replaceWith(content);
+   }catch{
+    if(!page.open)return;
+    const retry=document.createElement('button');retry.type='button';retry.textContent='다시 시도';retry.onclick=paint;
+    state.textContent='글을 불러오지 못했습니다. ';state.append(retry);
+   }
+  }
+  await paint();
+ }
+ document.querySelectorAll('button.author-credit142').forEach(button=>button.addEventListener('click',show));
+})();
 
 // Remember navigation only. Form values, messages, drafts and credentials stay outside this record.
 root.PageMemory141=(()=>{
@@ -4241,26 +4300,26 @@ $('aiForm').onsubmit=async event=>{
  if(aiBusy)return App.toast('AI 답변을 받고 있습니다. 답변이 끝나면 다음 질문을 보낼 수 있습니다.');
  const text=$('aiInput').value.trim();
  if(!text)return App.toast('보낼 질문을 입력해 주세요.');
- const questionPlan=E,easteregg=GimpoFreeAI.localAnswer(text)||schoolAnswer127(text);
- if(!easteregg&&!user)return App.toast('AI 상담은 로그인 연결 후 이용할 수 있습니다.');
- const quick=!easteregg&&quickQuestion128(text);
- if(!easteregg&&!quick)aiProbeVersion++;
+ const questionPlan=E,instantAnswer=GimpoFreeAI.localAnswer(text)||schoolAnswer127(text);
+ if(!instantAnswer&&!user)return App.toast('AI 상담은 로그인 연결 후 이용할 수 있습니다.');
+ const quick=!instantAnswer&&quickQuestion128(text);
+ if(!instantAnswer&&!quick)aiProbeVersion++;
  const owner=uid,ver=epoch,requestUser=user,question={role:'user',text,timestamp:Date.now()};
  aiBusy=true;CourseFeedback.gate($('aiSend'),true,'AI 답변을 받고 있습니다. 답변이 끝난 뒤 다시 이용해 주세요.');CourseFeedback.gate($('clearAi'),true,'AI 답변을 받고 있습니다. 답변이 끝난 뒤 다시 이용해 주세요.');
  const pending=appendMessage($('aiMessages'),{role:'assistant',text:'답변을 준비하고 있습니다…'});
  try{
-  const response=easteregg?{text:easteregg}:quick?await localGuidance127(text,{code:'ai/local'}):await freeAI.ask({
+  const response=instantAnswer?{text:instantAnswer}:quick?await localGuidance127(text,{code:'ai/local'}):await freeAI.ask({
    site:School123.site,messages:GimpoFreeAI.makeMessages(history,text),courses:state.courses,sciTrack:state.sciTrack
   },requestUser).catch(error=>localGuidance127(text,error));
   if(ver!==epoch)return;
   if(questionPlan!==E)return App.toast('과목표가 바뀌었습니다. 최신 기준으로 다시 질문해 주세요.');
-  if(!easteregg&&!response.offline)aiAvailability='ready';
+  if(!instantAnswer&&!response.offline)aiAvailability='ready';
   const answer={role:'assistant',text:String(response.text).replace(/과학중점/g,'과학 중점'),timestamp:Date.now()};
   const sessionEntries=[question,answer].map(message=>({message,serverKey:null}));
   aiSessionMessages=[...aiSessionMessages,...sessionEntries].slice(-100);
   history.push(question,answer);history=history.slice(-100);$('aiInput').value='';renderHistory();
   if(requestUser)persistAIAnswer(sessionEntries,owner,ver);
- }catch(error){if(ver===epoch){if(!easteregg){aiAvailability=error.code==='ai/setup'?'missing':'unavailable';const bubble=$('aiMessages').querySelector('[data-ai-welcome]');if(bubble)updateAIWelcome(bubble);}App.toast(App.error(error),false,true);}}
+ }catch(error){if(ver===epoch){if(!instantAnswer){aiAvailability=error.code==='ai/setup'?'missing':'unavailable';const bubble=$('aiMessages').querySelector('[data-ai-welcome]');if(bubble)updateAIWelcome(bubble);}App.toast(App.error(error),false,true);}}
  finally{pending.remove();aiBusy=false;CourseFeedback.gate($('aiSend'),false,'AI 답변을 받고 있습니다. 답변이 끝난 뒤 다시 이용해 주세요.');CourseFeedback.gate($('clearAi'),false,'AI 답변을 받고 있습니다. 답변이 끝난 뒤 다시 이용해 주세요.');}
 };
 $('clearAi').onclick=async()=>{if(aiBusy)return App.toast('AI 답변을 받고 있습니다. 답변이 끝난 뒤 대화를 초기화할 수 있습니다.');if(!history.length&&!aiSessionMessages.length)return App.toast('이미 모두 초기화되었습니다.');if(!await SiteConfirm('현재 계정의 AI 대화를 삭제하시겠습니까?'))return;const owner=uid,ver=epoch;try{if(user)await App.db.ref('v2/aiHistory/'+owner).remove();if(ver!==epoch||owner!==uid)return;history=[];aiSessionMessages=[];renderHistory();}catch(e){if(ver===epoch)App.toast(App.error(e),false,true);}};
@@ -4931,7 +4990,7 @@ App.auth.onAuthStateChanged(user=>{
  }
  function sync(){
   scheduled=false;if(retiring)return;
-  const target=touch.matches&&backControl();
+  const target=(touch.matches||document.querySelector('dialog.author-note142[open]'))&&backControl();
   if(target&&!marked()){
    history.pushState({...history.state,[key]:page},'');armed=true;
   }else if(!target&&marked()){
@@ -4946,7 +5005,7 @@ App.auth.onAuthStateChanged(user=>{
  window.addEventListener('popstate',()=>{
   if(marked()){armed=true;schedule();return;}
   const back=armed&&!retiring;armed=false;retiring=false;
-  if(back&&touch.matches)activate(backControl());
+  if(back&&(touch.matches||document.querySelector('dialog.author-note142[open]')))activate(backControl());
   schedule();
  });
  // Android can deliver Back directly to the top native dialog.
